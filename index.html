@@ -821,10 +821,10 @@
                     <div id="view-statistik" class="view-panel hide">
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3 bg-white bg-opacity-50 p-3 rounded-4 shadow-sm" style="backdrop-filter: blur(10px);">
                             <div>
-                                <h4 class="mb-0 fw-bold border-start border-4 ps-3" style="border-color: var(--secondary) !important; color: var(--primary-hover);">
-                                    <i class="fas fa-chart-line me-2"></i>Statistik & Evaluasi Perkembangan
+                                <h4 class="mb-0 fw-bold border-start border-4 ps-3" id="statPageTitle" style="border-color: var(--secondary) !important; color: var(--primary-hover);">
+                                    <i class="fas fa-chart-line me-2"></i>Statistik Perkembangan
                                 </h4>
-                                <small class="text-muted ps-3" id="statSubtitle">Analisis perbandingan perkembangan Pelanggaran & Prestasi</small>
+                                <small class="text-muted ps-3" id="statSubtitle">Evaluasi perkembangan data secara berkala</small>
                             </div>
                             <div class="d-flex gap-2 flex-wrap">
                                 <button type="button" class="btn btn-outline-secondary bg-white shadow-sm d-flex align-items-center gap-2" onclick="closeStatistikView()">
@@ -833,32 +833,28 @@
                                 <button type="button" class="btn btn-info shadow-sm d-flex align-items-center gap-2" onclick="openStatistikView(true)">
                                     <i class="fas fa-sync-alt"></i> <span>Refresh</span>
                                 </button>
-                                <button type="button" class="btn btn-primary shadow-sm d-flex align-items-center gap-2" onclick="downloadStatChartPNG()">
-                                    <i class="fas fa-image"></i> <span>Unduh Grafik</span>
+                                <button type="button" class="btn btn-success shadow-sm d-flex align-items-center gap-2" onclick="printStatistikHTML()">
+                                    <i class="fas fa-print"></i> <span>Cetak Dokumen</span>
                                 </button>
                                 <div class="dropdown">
-                                    <button class="btn btn-dark dropdown-toggle shadow-sm d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
-                                        <i class="fas fa-download"></i> Laporan
+                                    <button class="btn btn-primary dropdown-toggle shadow-sm d-flex align-items-center gap-2" type="button" data-bs-toggle="dropdown">
+                                        <i class="fas fa-file-export"></i> Opsi Dokumen
                                     </button>
-                                    <ul class="dropdown-menu shadow-sm">
-                                        <li><a class="dropdown-item py-2" href="#" onclick="exportStatistikExcel()"><i class="fas fa-file-excel text-success me-2"></i>Export Rekap Excel</a></li>
-                                        <li><a class="dropdown-item py-2" href="#" onclick="printStatistikHTML()"><i class="fas fa-print text-primary me-2"></i>Cetak Laporan Evaluasi</a></li>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                        <li><a class="dropdown-item py-2" href="#" onclick="printStatistikHTML()"><i class="fas fa-print text-primary me-2"></i>Cetak Laporan (HTML / Print)</a></li>
+                                        <li><a class="dropdown-item py-2" href="#" onclick="downloadStatistikPDF()"><i class="fas fa-file-pdf text-danger me-2"></i>Download Dokumen PDF (F4)</a></li>
+                                        <li><a class="dropdown-item py-2" href="#" onclick="generateStatistikDocs()"><i class="fas fa-file-word text-info me-2"></i>Buat Dokumen Google Docs</a></li>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <li><a class="dropdown-item py-2" href="#" onclick="exportStatistikExcel()"><i class="fas fa-file-excel text-success me-2"></i>Export Rekap Excel (.xlsx)</a></li>
+                                        <li><a class="dropdown-item py-2" href="#" onclick="downloadStatChartPNG()"><i class="fas fa-image text-warning me-2"></i>Unduh Grafik Garis (PNG)</a></li>
                                     </ul>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- PANEL FILTER STATISTIK -->
+                        <!-- PANEL FILTER STATISTIK (TERPISAH PER MENU) -->
                         <div class="card filter-card p-4 mb-4">
                             <div class="row g-3 align-items-end">
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-semibold text-muted mb-1"><i class="fas fa-bullseye me-1"></i> Fokus Data</label>
-                                    <select id="statFocusMode" class="form-select" onchange="renderStatistikDashboard()">
-                                        <option value="compare">Perbandingan Pelanggaran vs Prestasi</option>
-                                        <option value="pelanggaran">Khusus Pelanggaran</option>
-                                        <option value="prestasi">Khusus Prestasi</option>
-                                    </select>
-                                </div>
                                 <div class="col-md-3">
                                     <label class="form-label small fw-semibold text-muted mb-1"><i class="fas fa-calendar-alt me-1"></i> Periode / Pengelompokan</label>
                                     <select id="statPeriodType" class="form-select" onchange="onStatPeriodTypeChange()">
@@ -871,17 +867,7 @@
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label small fw-semibold text-muted mb-1"><i class="fas fa-calculator me-1"></i> Metrik Evaluasi</label>
-                                    <select id="statMetric" class="form-select" onchange="renderStatistikDashboard()">
-                                        <option value="jumlah">Jumlah Kasus / Prestasi</option>
-                                        <option value="poin">Total Poin Pelanggaran / Skor Prestasi</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-semibold text-muted mb-1"><i class="fas fa-chart-bar me-1"></i> Tipe Diagram Utama</label>
-                                    <select id="statChartType" class="form-select" onchange="renderStatistikDashboard()">
-                                        <option value="bar">Diagram Batang (Bar)</option>
-                                        <option value="line">Diagram Garis (Tren)</option>
-                                    </select>
+                                    <select id="statMetric" class="form-select" onchange="renderStatistikDashboard()"></select>
                                 </div>
 
                                 <!-- FILTER DINAMIS: TAHUN (BULANAN) -->
@@ -916,92 +902,102 @@
                                         <option value="">Semua Kelas</option>
                                     </select>
                                 </div>
-                                <div class="col-md-3">
-                                    <label class="form-label small fw-semibold text-muted mb-1"><i class="fas fa-check-double me-1"></i> Status Prestasi</label>
+
+                                <!-- KHUSUS MENU PRESTASI -->
+                                <div class="col-md-3 hide" id="statPrestasiStatusGroup">
+                                    <label class="form-label small fw-semibold text-muted mb-1"><i class="fas fa-check-double me-1"></i> Status Pengajuan</label>
                                     <select id="statPrestasiStatus" class="form-select" onchange="renderStatistikDashboard()">
                                         <option value="Disetujui">Hanya Disetujui</option>
                                         <option value="Semua">Semua Status Pengajuan</option>
                                     </select>
                                 </div>
+                                <div class="col-md-3 hide" id="statJenisPrestasiGroup">
+                                    <label class="form-label small fw-semibold text-muted mb-1"><i class="fas fa-tags me-1"></i> Jenis Prestasi</label>
+                                    <select id="statJenisPrestasi" class="form-select" onchange="renderStatistikDashboard()">
+                                        <option value="">Semua Jenis</option>
+                                        <option value="Akademik">Akademik</option>
+                                        <option value="Non-Akademik">Non-Akademik</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
 
-                        <!-- 4 KARTU KPI RINGKASAN EVALUASI -->
+                        <!-- 4 KARTU KPI RINGKASAN EVALUASI (KHUSUS MENU AKTIF) -->
                         <div class="row g-3 mb-4">
                             <div class="col-md-6 col-xl-3">
-                                <div class="stat-kpi-card" style="border-top: 4px solid #ef4444;">
+                                <div class="stat-kpi-card" id="statKpiCard1" style="border-top: 4px solid #ef4444;">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
-                                            <div class="kpi-label">Total Pelanggaran</div>
-                                            <div class="kpi-value text-danger" id="statKpiPelanggaran">0</div>
-                                            <div class="small text-muted" id="statKpiPoinSub">Total Poin: 0</div>
+                                            <div class="kpi-label" id="statKpi1Label">Total Data</div>
+                                            <div class="kpi-value" id="statKpi1Value">0</div>
+                                            <div class="small text-muted" id="statKpi1Sub">-</div>
                                         </div>
-                                        <div class="fs-3 text-danger opacity-75"><i class="fas fa-exclamation-triangle"></i></div>
+                                        <div class="fs-3 opacity-75" id="statKpi1Icon"><i class="fas fa-chart-line"></i></div>
                                     </div>
-                                    <div class="mt-2 pt-2 border-top small" id="statKpiPelanggaranTrend">-</div>
+                                    <div class="mt-2 pt-2 border-top small" id="statKpi1Foot">-</div>
                                 </div>
                             </div>
                             <div class="col-md-6 col-xl-3">
-                                <div class="stat-kpi-card" style="border-top: 4px solid #10b981;">
+                                <div class="stat-kpi-card" id="statKpiCard2" style="border-top: 4px solid var(--primary);">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
-                                            <div class="kpi-label">Total Prestasi</div>
-                                            <div class="kpi-value text-success" id="statKpiPrestasi">0</div>
-                                            <div class="small text-muted" id="statKpiSkorSub">Total Skor: 0</div>
+                                            <div class="kpi-label" id="statKpi2Label">Total Bobot</div>
+                                            <div class="kpi-value" style="color: var(--primary-hover);" id="statKpi2Value">0</div>
+                                            <div class="small text-muted" id="statKpi2Sub">-</div>
                                         </div>
-                                        <div class="fs-3 text-success opacity-75"><i class="fas fa-trophy"></i></div>
+                                        <div class="fs-3 text-primary opacity-75" id="statKpi2Icon"><i class="fas fa-calculator"></i></div>
                                     </div>
-                                    <div class="mt-2 pt-2 border-top small" id="statKpiPrestasiTrend">-</div>
+                                    <div class="mt-2 pt-2 border-top small text-muted" id="statKpi2Foot">-</div>
                                 </div>
                             </div>
                             <div class="col-md-6 col-xl-3">
-                                <div class="stat-kpi-card" style="border-top: 4px solid var(--primary);">
+                                <div class="stat-kpi-card" id="statKpiCard3" style="border-top: 4px solid #f59e0b;">
                                     <div class="d-flex justify-content-between align-items-start">
                                         <div>
-                                            <div class="kpi-label">Rasio & Evaluasi</div>
-                                            <div class="kpi-value" style="color: var(--primary-hover);" id="statKpiRasio">-</div>
-                                            <div class="small text-muted" id="statKpiRasioSub">Prestasi vs Pelanggaran</div>
-                                        </div>
-                                        <div class="fs-3 text-primary opacity-75"><i class="fas fa-balance-scale"></i></div>
-                                    </div>
-                                    <div class="mt-2 pt-2 border-top small fw-semibold" id="statKpiEvaluasiBadge">-</div>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-xl-3">
-                                <div class="stat-kpi-card" style="border-top: 4px solid #f59e0b;">
-                                    <div class="d-flex justify-content-between align-items-start">
-                                        <div>
-                                            <div class="kpi-label">Sorotan Periode</div>
-                                            <div class="small fw-bold text-dark mt-2" id="statKpiPeakPelanggaran">Puncak Pelanggaran: -</div>
-                                            <div class="small fw-bold text-dark mt-1" id="statKpiPeakPrestasi">Puncak Prestasi: -</div>
+                                            <div class="kpi-label" id="statKpi3Label">Sorotan Periode</div>
+                                            <div class="small fw-bold text-dark mt-2" id="statKpi3Line1">Tertinggi: -</div>
+                                            <div class="small fw-bold text-dark mt-1" id="statKpi3Line2">Terendah: -</div>
                                         </div>
                                         <div class="fs-3 text-warning opacity-75"><i class="fas fa-star"></i></div>
                                     </div>
-                                    <div class="mt-2 pt-2 border-top small text-muted" id="statKpiDataRange">Menunggu data...</div>
+                                    <div class="mt-2 pt-2 border-top small text-muted" id="statKpi3Foot">-</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-xl-3">
+                                <div class="stat-kpi-card" id="statKpiCard4" style="border-top: 4px solid #6366f1;">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div>
+                                            <div class="kpi-label">Evaluasi Tren</div>
+                                            <div class="fs-5 fw-bold mt-2 mb-1" id="statKpi4Value">-</div>
+                                            <div class="small text-muted" id="statKpi4Sub">-</div>
+                                        </div>
+                                        <div class="fs-3 text-indigo opacity-75" style="color: #6366f1;"><i class="fas fa-clipboard-check"></i></div>
+                                    </div>
+                                    <div class="mt-2 pt-2 border-top small fw-semibold" id="statKpi4Foot">-</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- DIAGRAM UTAMA PERKEMBANGAN & PERBANDINGAN -->
+                        <!-- GRAFIK GARIS UTAMA PERKEMBANGAN -->
                         <div class="card p-4 mb-4 shadow-sm">
                             <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                                 <div>
-                                    <h5 class="fw-bold mb-0" style="color: var(--primary-hover);" id="statMainChartTitle">Diagram Perkembangan Pelanggaran & Prestasi</h5>
-                                    <small class="text-muted" id="statMainChartSubtitle">Gunakan filter di atas untuk mengubah periode atau jenis perbandingan.</small>
+                                    <h5 class="fw-bold mb-0" style="color: var(--primary-hover);" id="statMainChartTitle">Grafik Garis Perkembangan</h5>
+                                    <small class="text-muted" id="statMainChartSubtitle">Gunakan filter di atas untuk mengevaluasi perkembangan per bulan, semester, atau tahun.</small>
                                 </div>
                                 <span class="badge bg-light text-dark border px-3 py-2" id="statTotalRecordsBadge">0 Data Terfilter</span>
                             </div>
-                            <div style="position: relative; height: 340px; width: 100%;">
+                            <div style="position: relative; height: 350px; width: 100%;">
                                 <canvas id="statMainChart"></canvas>
                             </div>
                         </div>
 
-                        <!-- 2 DIAGRAM PENDUKUNG: PER KELAS & KOMPOSISI KATEGORI -->
+                        <!-- 2 DIAGRAM PENDUKUNG (KHUSUS MENU AKTIF) -->
                         <div class="row g-4 mb-4">
                             <div class="col-lg-6">
                                 <div class="card p-4 shadow-sm h-100">
-                                    <h6 class="fw-bold mb-1" style="color: var(--primary-hover);"><i class="fas fa-chalkboard-teacher me-2"></i>Perbandingan per Kelas (Top 10)</h6>
-                                    <small class="text-muted mb-3 d-block">Distribusi pelanggaran & prestasi berdasarkan kelas pada filter aktif.</small>
+                                    <h6 class="fw-bold mb-1" style="color: var(--primary-hover);" id="statKelasChartTitle"><i class="fas fa-chalkboard-teacher me-2"></i>Sebaran per Kelas (Top 10)</h6>
+                                    <small class="text-muted mb-3 d-block" id="statKelasChartSub">Distribusi data berdasarkan kelas sesuai filter aktif.</small>
                                     <div style="position: relative; height: 280px; width: 100%;">
                                         <canvas id="statKelasChart"></canvas>
                                     </div>
@@ -1011,9 +1007,9 @@
                                 <div class="card p-4 shadow-sm h-100">
                                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
                                         <h6 class="fw-bold mb-0" style="color: var(--primary-hover);" id="statKategoriTitle"><i class="fas fa-chart-pie me-2"></i>Sebaran Kategori</h6>
-                                        <div class="btn-group btn-group-sm" role="group">
-                                            <button type="button" class="btn btn-outline-danger active" id="btnKatPelanggaran" onclick="switchStatKategori('pelanggaran')">Jenis Pelanggaran</button>
-                                            <button type="button" class="btn btn-outline-success" id="btnKatPrestasi" onclick="switchStatKategori('prestasi')">Tingkat Prestasi</button>
+                                        <div class="btn-group btn-group-sm hide" id="statPrestasiKatToggle" role="group">
+                                            <button type="button" class="btn btn-outline-success active" id="btnKatTingkat" onclick="switchStatPrestasiKat('tingkat')">Tingkat Lomba</button>
+                                            <button type="button" class="btn btn-outline-primary" id="btnKatJenis" onclick="switchStatPrestasiKat('jenis')">Jenis Prestasi</button>
                                         </div>
                                     </div>
                                     <small class="text-muted mb-3 d-block" id="statKategoriSub">Kategori terbanyak sesuai periode filter aktif.</small>
@@ -1027,7 +1023,7 @@
                         <!-- TABEL REKAPITULASI PERBANDINGAN PER PERIODE -->
                         <div class="card p-0 shadow-sm mb-4">
                             <div class="p-3 px-4 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
-                                <h6 class="fw-bold mb-0" style="color: var(--primary-hover);"><i class="fas fa-table me-2"></i>Rekapitulasi & Evaluasi per Periode</h6>
+                                <h6 class="fw-bold mb-0" style="color: var(--primary-hover);" id="statTableTitle"><i class="fas fa-table me-2"></i>Rekapitulasi & Evaluasi per Periode</h6>
                                 <small class="text-muted">*Persentase tren membandingkan tiap periode dengan periode sebelumnya</small>
                             </div>
                             <div class="table-responsive">
@@ -1276,12 +1272,13 @@
         let statMainChartInstance = null;
         let statKelasChartInstance = null;
         let statKategoriChartInstance = null;
+        let statActiveSheet = 'Pelanggaran'; // 'Pelanggaran' atau 'Prestasi' (terpisah per menu)
         let statSourceMenu = 'pelanggaran';
-        let statRawPelanggaran = [];
-        let statRawPrestasi = [];
+        let statRawDataMap = { Pelanggaran: [], Prestasi: [] };
+        let statRawLoadedMap = { Pelanggaran: false, Prestasi: false };
         let statRawKelasList = [];
-        let statKategoriMode = 'pelanggaran';
-        let statLastComputedRows = [];
+        let statPrestasiKatMode = 'tingkat'; // 'tingkat' atau 'jenis' (khusus menu Prestasi)
+        let statLastComputed = { rows: [], headers: [], bodyMatrix: [], footRow: [], kpiItems: [], title: '', subtitle: '', filterInfo: '' };
         window.currentDynamicSchema = null;
 
         let mockDB = {
@@ -2519,7 +2516,11 @@
 
                 const btnStatistik = document.getElementById('btnStatistik');
                 if ((currentSheet === 'Pelanggaran' || currentSheet === 'Prestasi') && (roles.includes('admin') || roles.includes('staff'))) {
-                    if (btnStatistik) btnStatistik.classList.remove('hide');
+                    if (btnStatistik) {
+                        btnStatistik.classList.remove('hide');
+                        const lbl = btnStatistik.querySelector('span');
+                        if (lbl) lbl.innerText = currentSheet === 'Pelanggaran' ? 'Statistik Pelanggaran' : 'Statistik Prestasi';
+                    }
                 } else {
                     if (btnStatistik) btnStatistik.classList.add('hide');
                 }
@@ -4153,14 +4154,13 @@
         }
 
         // =========================================================================
-        // MODUL STATISTIK & EVALUASI PERKEMBANGAN (ADMIN & STAFF)
+        // MODUL STATISTIK & EVALUASI PERKEMBANGAN (TERPISAH PER MENU - GRAFIK GARIS)
         // =========================================================================
         function parseStatDate(rawDate) {
             if (!rawDate) return null;
             const str = String(rawDate).trim();
             if (!str) return null;
 
-            // Format YYYY-MM-DD atau YYYY/MM/DD
             let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
             if (m) {
                 const y = parseInt(m[1], 10);
@@ -4172,7 +4172,6 @@
                 }
             }
 
-            // Format DD-MM-YYYY atau DD/MM/YYYY
             m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
             if (m) {
                 const d = parseInt(m[1], 10);
@@ -4203,47 +4202,87 @@
             }
 
             if (currentSheet === 'Pelanggaran') {
+                statActiveSheet = 'Pelanggaran';
                 statSourceMenu = 'pelanggaran';
-                statKategoriMode = 'pelanggaran';
             } else if (currentSheet === 'Prestasi') {
+                statActiveSheet = 'Prestasi';
                 statSourceMenu = 'prestasi';
-                statKategoriMode = 'prestasi';
             }
 
+            const isPrestasi = (statActiveSheet === 'Prestasi');
             document.querySelectorAll('.view-panel').forEach(v => v.classList.add('hide'));
             document.getElementById('view-statistik').classList.remove('hide');
 
-            // Highlight kategori button sesuai menu asal
-            updateStatKategoriButtons();
+            // Sesuaikan tampilan header & filter khusus menu aktif
+            const pageTitle = document.getElementById('statPageTitle');
+            const pageSub = document.getElementById('statSubtitle');
+            if (pageTitle) {
+                pageTitle.innerHTML = isPrestasi
+                    ? '<i class="fas fa-trophy me-2 text-success"></i>Statistik Perkembangan Prestasi'
+                    : '<i class="fas fa-exclamation-triangle me-2 text-danger"></i>Statistik Perkembangan Pelanggaran';
+            }
+            if (pageSub) {
+                pageSub.innerText = isPrestasi
+                    ? 'Evaluasi grafik garis perkembangan prestasi siswa SMAN 9 Surabaya'
+                    : 'Evaluasi grafik garis perkembangan pelanggaran siswa SMAN 9 Surabaya';
+            }
 
-            if (!forceRefresh && (statRawPelanggaran.length > 0 || statRawPrestasi.length > 0)) {
+            // Opsi filter khusus Prestasi disembunyikan saat di menu Pelanggaran
+            const statusGroup = document.getElementById('statPrestasiStatusGroup');
+            const jenisGroup = document.getElementById('statJenisPrestasiGroup');
+            const katToggle = document.getElementById('statPrestasiKatToggle');
+            if (isPrestasi) {
+                if (statusGroup) statusGroup.classList.remove('hide');
+                if (jenisGroup) jenisGroup.classList.remove('hide');
+                if (katToggle) katToggle.classList.remove('hide');
+            } else {
+                if (statusGroup) statusGroup.classList.add('hide');
+                if (jenisGroup) jenisGroup.classList.add('hide');
+                if (katToggle) katToggle.classList.add('hide');
+            }
+
+            // Populate opsi metrik sesuai menu aktif
+            const metricSel = document.getElementById('statMetric');
+            if (metricSel) {
+                const prevMetric = metricSel.value || 'jumlah';
+                metricSel.innerHTML = isPrestasi
+                    ? '<option value="jumlah">Jumlah Prestasi</option><option value="bobot">Total Skor Prestasi</option>'
+                    : '<option value="jumlah">Jumlah Kasus Pelanggaran</option><option value="bobot">Total Poin Pelanggaran</option>';
+                metricSel.value = (prevMetric === 'bobot') ? 'bobot' : 'jumlah';
+            }
+
+            updateStatPrestasiKatButtons();
+
+            if (!forceRefresh && statRawLoadedMap[statActiveSheet]) {
                 populateStatFilterOptions();
                 onStatPeriodTypeChange();
                 return;
             }
 
-            startLoading('Memuat data statistik Pelanggaran & Prestasi...');
+            startLoading(`Memuat data statistik ${statActiveSheet}...`);
             if (isPreview) {
                 setTimeout(() => {
-                    statRawPelanggaran = [...(mockDB.Pelanggaran || [])];
-                    statRawPrestasi = [...(mockDB.Prestasi || [])];
+                    statRawDataMap[statActiveSheet] = [...(mockDB[statActiveSheet] || [])];
+                    statRawLoadedMap[statActiveSheet] = true;
                     const kelasSet = new Set();
                     (mockDB.Siswa || []).forEach(s => { if (s.kelas) kelasSet.add(String(s.kelas).trim()); });
-                    statRawPelanggaran.forEach(d => { if (d.kelas) kelasSet.add(String(d.kelas).trim()); });
-                    statRawPrestasi.forEach(d => { if (d.kelas) kelasSet.add(String(d.kelas).trim()); });
+                    statRawDataMap[statActiveSheet].forEach(d => { if (d.kelas) kelasSet.add(String(d.kelas).trim()); });
                     statRawKelasList = [...kelasSet].sort();
 
                     populateStatFilterOptions();
                     onStatPeriodTypeChange();
                     endLoading();
-                }, 400);
+                }, 350);
             } else {
-                callApi('getStatistikData')
+                callApi('getStatistikData', { sheetName: statActiveSheet })
                     .then(res => {
                         endLoading();
                         if (res && res.success) {
-                            statRawPelanggaran = res.pelanggaran || [];
-                            statRawPrestasi = res.prestasi || [];
+                            const rows = res.data !== undefined
+                                ? res.data
+                                : (isPrestasi ? (res.prestasi || []) : (res.pelanggaran || []));
+                            statRawDataMap[statActiveSheet] = rows;
+                            statRawLoadedMap[statActiveSheet] = true;
                             statRawKelasList = res.kelasList || [];
                             populateStatFilterOptions();
                             onStatPeriodTypeChange();
@@ -4263,15 +4302,12 @@
         }
 
         function populateStatFilterOptions() {
+            const activeRows = statRawDataMap[statActiveSheet] || [];
             const yearsSet = new Set();
             const currentYear = new Date().getFullYear();
             yearsSet.add(currentYear);
 
-            statRawPelanggaran.forEach(d => {
-                const pd = parseStatDate(d.tanggal);
-                if (pd) yearsSet.add(pd.year);
-            });
-            statRawPrestasi.forEach(d => {
+            activeRows.forEach(d => {
                 const pd = parseStatDate(d.tanggal);
                 if (pd) yearsSet.add(pd.year);
             });
@@ -4322,64 +4358,61 @@
 
         function onStatPeriodTypeChange() {
             const periodType = document.getElementById('statPeriodType')?.value || 'bulanan';
-            const yearGroup = document.getElementById('statYearGroup');
-            const compAGroup = document.getElementById('statCompareYearAGroup');
-            const compBGroup = document.getElementById('statCompareYearBGroup');
-            const customSGroup = document.getElementById('statCustomStartGroup');
-            const customEGroup = document.getElementById('statCustomEndGroup');
-
-            yearGroup.classList.add('hide');
-            compAGroup.classList.add('hide');
-            compBGroup.classList.add('hide');
-            customSGroup.classList.add('hide');
-            customEGroup.classList.add('hide');
+            document.getElementById('statYearGroup').classList.add('hide');
+            document.getElementById('statCompareYearAGroup').classList.add('hide');
+            document.getElementById('statCompareYearBGroup').classList.add('hide');
+            document.getElementById('statCustomStartGroup').classList.add('hide');
+            document.getElementById('statCustomEndGroup').classList.add('hide');
 
             if (periodType === 'bulanan') {
-                yearGroup.classList.remove('hide');
+                document.getElementById('statYearGroup').classList.remove('hide');
             } else if (periodType === 'banding_tahun') {
-                compAGroup.classList.remove('hide');
-                compBGroup.classList.remove('hide');
+                document.getElementById('statCompareYearAGroup').classList.remove('hide');
+                document.getElementById('statCompareYearBGroup').classList.remove('hide');
             } else if (periodType === 'kustom') {
-                customSGroup.classList.remove('hide');
-                customEGroup.classList.remove('hide');
+                document.getElementById('statCustomStartGroup').classList.remove('hide');
+                document.getElementById('statCustomEndGroup').classList.remove('hide');
             }
 
             renderStatistikDashboard();
         }
 
-        function switchStatKategori(mode) {
-            statKategoriMode = mode;
-            updateStatKategoriButtons();
+        function switchStatPrestasiKat(mode) {
+            statPrestasiKatMode = mode;
+            updateStatPrestasiKatButtons();
             renderStatistikDashboard();
         }
 
-        function updateStatKategoriButtons() {
-            const btnP = document.getElementById('btnKatPelanggaran');
-            const btnPr = document.getElementById('btnKatPrestasi');
-            if (!btnP || !btnPr) return;
-            if (statKategoriMode === 'pelanggaran') {
-                btnP.classList.add('active');
-                btnPr.classList.remove('active');
+        function updateStatPrestasiKatButtons() {
+            const btnTingkat = document.getElementById('btnKatTingkat');
+            const btnJenis = document.getElementById('btnKatJenis');
+            if (!btnTingkat || !btnJenis) return;
+            if (statPrestasiKatMode === 'tingkat') {
+                btnTingkat.classList.add('active');
+                btnJenis.classList.remove('active');
             } else {
-                btnPr.classList.add('active');
-                btnP.classList.remove('active');
+                btnJenis.classList.add('active');
+                btnTingkat.classList.remove('active');
             }
         }
 
-        function calcTrendBadge(curr, prev, lowerIsBetter) {
+        function calcTrendMeta(curr, prev, lowerIsBetter) {
             if (prev === null || prev === undefined) {
-                return `<span class="text-muted">-</span>`;
+                return { html: '<span class="text-muted">-</span>', plain: '-' };
             }
             if (prev === 0 && curr === 0) {
-                return `<span class="badge bg-light text-muted border">Stabil (0%)</span>`;
+                return { html: '<span class="badge bg-light text-muted border">Stabil (0%)</span>', plain: 'Stabil (0%)' };
             }
             if (prev === 0 && curr > 0) {
                 const cls = lowerIsBetter ? 'bg-danger bg-opacity-10 text-danger border-danger' : 'bg-success bg-opacity-10 text-success border-success';
-                return `<span class="badge ${cls} border"><i class="fas fa-arrow-up me-1"></i>+${curr} (Baru)</span>`;
+                return {
+                    html: `<span class="badge ${cls} border"><i class="fas fa-arrow-up me-1"></i>+${curr} (Baru)</span>`,
+                    plain: `+${curr} (Baru)`
+                };
             }
             const pct = Math.round(((curr - prev) / prev) * 100);
             if (pct === 0) {
-                return `<span class="badge bg-light text-secondary border"><i class="fas fa-equals me-1"></i>0%</span>`;
+                return { html: '<span class="badge bg-light text-secondary border"><i class="fas fa-equals me-1"></i>0%</span>', plain: '0%' };
             }
             const isUp = pct > 0;
             const isGood = lowerIsBetter ? !isUp : isUp;
@@ -4387,14 +4420,18 @@
                 ? 'bg-success bg-opacity-10 text-success border-success'
                 : 'bg-danger bg-opacity-10 text-danger border-danger';
             const icon = isUp ? 'fa-arrow-up' : 'fa-arrow-down';
-            return `<span class="badge ${cls} border"><i class="fas ${icon} me-1"></i>${isUp ? '+' : ''}${pct}%</span>`;
+            const sign = isUp ? '+' : '';
+            return {
+                html: `<span class="badge ${cls} border"><i class="fas ${icon} me-1"></i>${sign}${pct}%</span>`,
+                plain: `${sign}${pct}%`
+            };
         }
 
         function renderStatistikDashboard() {
-            const focusMode = document.getElementById('statFocusMode')?.value || 'compare';
+            const isPrestasi = (statActiveSheet === 'Prestasi');
+            const lowerIsBetter = !isPrestasi; // Pelanggaran: turun = baik; Prestasi: naik = baik
             const periodType = document.getElementById('statPeriodType')?.value || 'bulanan';
             const metric = document.getElementById('statMetric')?.value || 'jumlah';
-            const chartType = document.getElementById('statChartType')?.value || 'bar';
             const selectedYear = document.getElementById('statYear')?.value || 'ALL';
             const yearA = parseInt(document.getElementById('statYearA')?.value || new Date().getFullYear() - 1, 10);
             const yearB = parseInt(document.getElementById('statYearB')?.value || new Date().getFullYear(), 10);
@@ -4402,131 +4439,118 @@
             const endDate = document.getElementById('statEndDate')?.value || '';
             const selectedKelas = document.getElementById('statKelas')?.value || '';
             const prestasiStatus = document.getElementById('statPrestasiStatus')?.value || 'Disetujui';
+            const jenisPrestasi = document.getElementById('statJenisPrestasi')?.value || '';
 
             const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+            const entityName = isPrestasi ? 'Prestasi' : 'Pelanggaran';
+            const countUnit = isPrestasi ? 'prestasi' : 'kasus';
+            const weightName = isPrestasi ? 'Skor' : 'Poin';
+            const metricLabel = metric === 'bobot' ? `Total ${weightName}` : (isPrestasi ? 'Jumlah Prestasi' : 'Jumlah Kasus');
 
-            // 1. Filter dasar kelas & status prestasi + parsing tanggal
-            const pelBase = statRawPelanggaran
-                .map(d => ({ ...d, _date: parseStatDate(d.tanggal), _val: parseInt(d.poin, 10) || 0 }))
-                .filter(d => d._date !== null)
-                .filter(d => !selectedKelas || String(d.kelas || '').trim() === selectedKelas);
+            const primaryColor = isPrestasi ? '#10b981' : '#ef4444';
+            const primaryFill = isPrestasi ? 'rgba(16, 185, 129, 0.16)' : 'rgba(239, 68, 68, 0.15)';
+            const compareColor = isPrestasi ? '#0ea5e9' : '#f97316';
+            const compareFill = isPrestasi ? 'rgba(14, 165, 233, 0.10)' : 'rgba(249, 115, 22, 0.10)';
 
-            const presBase = statRawPrestasi
-                .map(d => ({ ...d, _date: parseStatDate(d.tanggal), _val: parseInt(d.skor, 10) || 0 }))
+            // 1. Filter dasar (HANYA data menu aktif)
+            const rawRows = statRawDataMap[statActiveSheet] || [];
+            const baseRows = rawRows
+                .map(d => ({
+                    ...d,
+                    _date: parseStatDate(d.tanggal),
+                    _val: parseInt(isPrestasi ? d.skor : d.poin, 10) || 0
+                }))
                 .filter(d => d._date !== null)
                 .filter(d => !selectedKelas || String(d.kelas || '').trim() === selectedKelas)
-                .filter(d => prestasiStatus === 'Semua' || String(d.status_acc || '').trim() === 'Disetujui');
+                .filter(d => !isPrestasi || prestasiStatus === 'Semua' || String(d.status_acc || '').trim() === 'Disetujui')
+                .filter(d => !isPrestasi || !jenisPrestasi || String(d.jenis_prestasi || '').trim() === jenisPrestasi);
 
-            // 2. Filter sesuai periode aktif untuk KPI, grafik kelas, & kategori
-            let pelFiltered = [...pelBase];
-            let presFiltered = [...presBase];
-
+            // 2. Filter periode aktif
+            let filteredRows = [...baseRows];
             if (periodType === 'bulanan' && selectedYear !== 'ALL') {
                 const yNum = parseInt(selectedYear, 10);
-                pelFiltered = pelBase.filter(d => d._date.year === yNum);
-                presFiltered = presBase.filter(d => d._date.year === yNum);
+                filteredRows = baseRows.filter(d => d._date.year === yNum);
             } else if (periodType === 'banding_tahun') {
-                pelFiltered = pelBase.filter(d => d._date.year === yearA || d._date.year === yearB);
-                presFiltered = presBase.filter(d => d._date.year === yearA || d._date.year === yearB);
+                filteredRows = baseRows.filter(d => d._date.year === yearA || d._date.year === yearB);
             } else if (periodType === 'kustom') {
-                pelFiltered = pelBase.filter(d => (!startDate || d._date.ymd >= startDate) && (!endDate || d._date.ymd <= endDate));
-                presFiltered = presBase.filter(d => (!startDate || d._date.ymd >= startDate) && (!endDate || d._date.ymd <= endDate));
+                filteredRows = baseRows.filter(d => (!startDate || d._date.ymd >= startDate) && (!endDate || d._date.ymd <= endDate));
             }
 
-            // 3. Susun buckets & dataset untuk grafik utama dan tabel evaluasi
+            // 3. Susun data untuk Grafik Garis Utama & Tabel Rekap
             let labels = [];
             let datasets = [];
             let summaryRows = [];
             let chartTitleText = '';
             let chartSubtitleText = '';
-            const metricLabel = metric === 'poin' ? 'Poin / Skor' : 'Jumlah';
+            let filterDescParts = [];
+            if (selectedKelas) filterDescParts.push(`Kelas: ${selectedKelas}`);
+            else filterDescParts.push('Semua Kelas');
+            if (isPrestasi) {
+                filterDescParts.push(`Status: ${prestasiStatus}`);
+                if (jenisPrestasi) filterDescParts.push(`Jenis: ${jenisPrestasi}`);
+            }
 
             if (periodType === 'banding_tahun') {
                 labels = monthNames;
-                const pelA = Array(12).fill(0), pelB = Array(12).fill(0);
-                const pelPoinA = Array(12).fill(0), pelPoinB = Array(12).fill(0);
-                const presA = Array(12).fill(0), presB = Array(12).fill(0);
-                const presSkorA = Array(12).fill(0), presSkorB = Array(12).fill(0);
+                const cntA = Array(12).fill(0), cntB = Array(12).fill(0);
+                const wgtA = Array(12).fill(0), wgtB = Array(12).fill(0);
 
-                pelBase.forEach(d => {
+                baseRows.forEach(d => {
                     const idx = d._date.month - 1;
-                    if (d._date.year === yearA) { pelA[idx]++; pelPoinA[idx] += d._val; }
-                    if (d._date.year === yearB) { pelB[idx]++; pelPoinB[idx] += d._val; }
-                });
-                presBase.forEach(d => {
-                    const idx = d._date.month - 1;
-                    if (d._date.year === yearA) { presA[idx]++; presSkorA[idx] += d._val; }
-                    if (d._date.year === yearB) { presB[idx]++; presSkorB[idx] += d._val; }
+                    if (d._date.year === yearA) { cntA[idx]++; wgtA[idx] += d._val; }
+                    if (d._date.year === yearB) { cntB[idx]++; wgtB[idx] += d._val; }
                 });
 
-                const seriesPelA = metric === 'poin' ? pelPoinA : pelA;
-                const seriesPelB = metric === 'poin' ? pelPoinB : pelB;
-                const seriesPresA = metric === 'poin' ? presSkorA : presA;
-                const seriesPresB = metric === 'poin' ? presSkorB : presB;
+                const seriesA = metric === 'bobot' ? wgtA : cntA;
+                const seriesB = metric === 'bobot' ? wgtB : cntB;
 
-                if (focusMode === 'compare' || focusMode === 'pelanggaran') {
-                    datasets.push({
-                        label: `Pelanggaran ${yearA} (${metric === 'poin' ? 'Poin' : 'Kasus'})`,
-                        data: seriesPelA,
-                        backgroundColor: 'rgba(249, 115, 22, 0.75)',
-                        borderColor: '#f97316',
-                        borderWidth: 2,
-                        borderRadius: 6,
-                        tension: 0.35
-                    });
-                    datasets.push({
-                        label: `Pelanggaran ${yearB} (${metric === 'poin' ? 'Poin' : 'Kasus'})`,
-                        data: seriesPelB,
-                        backgroundColor: 'rgba(239, 68, 68, 0.85)',
-                        borderColor: '#ef4444',
-                        borderWidth: 2,
-                        borderRadius: 6,
-                        tension: 0.35
-                    });
-                }
-                if (focusMode === 'compare' || focusMode === 'prestasi') {
-                    datasets.push({
-                        label: `Prestasi ${yearA} (${metric === 'poin' ? 'Skor' : 'Jumlah'})`,
-                        data: seriesPresA,
-                        backgroundColor: 'rgba(14, 165, 233, 0.75)',
-                        borderColor: '#0ea5e9',
-                        borderWidth: 2,
-                        borderRadius: 6,
-                        tension: 0.35
-                    });
-                    datasets.push({
-                        label: `Prestasi ${yearB} (${metric === 'poin' ? 'Skor' : 'Jumlah'})`,
-                        data: seriesPresB,
-                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
-                        borderColor: '#10b981',
-                        borderWidth: 2,
-                        borderRadius: 6,
-                        tension: 0.35
-                    });
-                }
+                datasets.push({
+                    label: `${entityName} ${yearA} (${metricLabel})`,
+                    data: seriesA,
+                    borderColor: compareColor,
+                    backgroundColor: compareFill,
+                    borderWidth: 2.5,
+                    borderDash: [6, 4],
+                    pointBackgroundColor: compareColor,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                    fill: true,
+                    tension: 0.35
+                });
+                datasets.push({
+                    label: `${entityName} ${yearB} (${metricLabel})`,
+                    data: seriesB,
+                    borderColor: primaryColor,
+                    backgroundColor: primaryFill,
+                    borderWidth: 3,
+                    pointBackgroundColor: primaryColor,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                    fill: true,
+                    tension: 0.35
+                });
 
                 for (let i = 0; i < 12; i++) {
                     summaryRows.push({
                         label: monthNames[i],
-                        pelCountA: pelA[i], pelPoinA: pelPoinA[i],
-                        pelCountB: pelB[i], pelPoinB: pelPoinB[i],
-                        presCountA: presA[i], presSkorA: presSkorA[i],
-                        presCountB: presB[i], presSkorB: presSkorB[i],
-                        // Untuk perhitungan KPI & puncak (gunakan tahun B)
-                        pelCount: pelB[i], pelPoin: pelPoinB[i],
-                        presCount: presB[i], presSkor: presSkorB[i],
-                        isCompareYear: true,
-                        yearA, yearB
+                        countA: cntA[i], weightA: wgtA[i],
+                        countB: cntB[i], weightB: wgtB[i],
+                        count: cntB[i], weight: wgtB[i],
+                        isCompareYear: true, yearA, yearB
                     });
                 }
 
-                chartTitleText = `Perbandingan Tahun ${yearA} vs ${yearB} (${metricLabel})`;
-                chartSubtitleText = `Evaluasi bulan ke bulan antara tahun ${yearA} dan ${yearB}${selectedKelas ? ' — Kelas ' + selectedKelas : ''}.`;
+                chartTitleText = `Grafik Garis Perbandingan ${entityName}: Tahun ${yearA} vs ${yearB}`;
+                chartSubtitleText = `Evaluasi perkembangan bulan ke bulan berdasarkan ${metricLabel.toLowerCase()} (${filterDescParts.join(' | ')}).`;
             } else {
                 const bucketsMap = new Map();
                 const ensureBucket = (key, label) => {
                     if (!bucketsMap.has(key)) {
-                        bucketsMap.set(key, { key, label, pelCount: 0, pelPoin: 0, presCount: 0, presSkor: 0 });
+                        bucketsMap.set(key, { key, label, count: 0, weight: 0 });
                     }
                     return bucketsMap.get(key);
                 };
@@ -4536,120 +4560,78 @@
                         const key = String(m).padStart(2, '0');
                         ensureBucket(key, monthNames[m - 1] + (selectedYear !== 'ALL' ? ` ${selectedYear}` : ''));
                     }
-                    pelFiltered.forEach(d => {
+                    filteredRows.forEach(d => {
                         const b = ensureBucket(String(d._date.month).padStart(2, '0'), monthNames[d._date.month - 1]);
-                        b.pelCount++;
-                        b.pelPoin += d._val;
+                        b.count++;
+                        b.weight += d._val;
                     });
-                    presFiltered.forEach(d => {
-                        const b = ensureBucket(String(d._date.month).padStart(2, '0'), monthNames[d._date.month - 1]);
-                        b.presCount++;
-                        b.presSkor += d._val;
-                    });
-                    chartTitleText = `Perkembangan Bulanan (${selectedYear === 'ALL' ? 'Semua Tahun' : 'Tahun ' + selectedYear})`;
-                    chartSubtitleText = `Perbandingan ${metricLabel.toLowerCase()} per bulan${selectedKelas ? ' — Kelas ' + selectedKelas : ''}.`;
+                    chartTitleText = `Grafik Garis Perkembangan ${entityName} Bulanan (${selectedYear === 'ALL' ? 'Semua Tahun' : 'Tahun ' + selectedYear})`;
+                    chartSubtitleText = `Tren ${metricLabel.toLowerCase()} per bulan (${filterDescParts.join(' | ')}).`;
                 } else if (periodType === 'semester') {
-                    const getSemInfo = (pd) => {
-                        const isGenap = pd.month >= 1 && pd.month <= 6;
-                        return {
-                            key: `${pd.year}-${isGenap ? '1' : '2'}`,
-                            label: `${isGenap ? 'Genap' : 'Ganjil'} ${pd.year}`
-                        };
-                    };
-                    pelFiltered.forEach(d => {
-                        const info = getSemInfo(d._date);
-                        const b = ensureBucket(info.key, info.label);
-                        b.pelCount++;
-                        b.pelPoin += d._val;
+                    filteredRows.forEach(d => {
+                        const isGenap = d._date.month >= 1 && d._date.month <= 6;
+                        const key = `${d._date.year}-${isGenap ? '1' : '2'}`;
+                        const label = `Semester ${isGenap ? 'Genap' : 'Ganjil'} ${d._date.year}`;
+                        const b = ensureBucket(key, label);
+                        b.count++;
+                        b.weight += d._val;
                     });
-                    presFiltered.forEach(d => {
-                        const info = getSemInfo(d._date);
-                        const b = ensureBucket(info.key, info.label);
-                        b.presCount++;
-                        b.presSkor += d._val;
-                    });
-                    chartTitleText = `Perbandingan Antar Semester (${metricLabel})`;
-                    chartSubtitleText = `Evaluasi perkembangan dari semester ke semester${selectedKelas ? ' — Kelas ' + selectedKelas : ''}.`;
+                    chartTitleText = `Grafik Garis Perkembangan ${entityName} per Semester`;
+                    chartSubtitleText = `Perbandingan ${metricLabel.toLowerCase()} antar semester (${filterDescParts.join(' | ')}).`;
                 } else if (periodType === 'tahunan') {
-                    pelFiltered.forEach(d => {
+                    filteredRows.forEach(d => {
                         const key = String(d._date.year);
                         const b = ensureBucket(key, `Tahun ${key}`);
-                        b.pelCount++;
-                        b.pelPoin += d._val;
+                        b.count++;
+                        b.weight += d._val;
                     });
-                    presFiltered.forEach(d => {
-                        const key = String(d._date.year);
-                        const b = ensureBucket(key, `Tahun ${key}`);
-                        b.presCount++;
-                        b.presSkor += d._val;
-                    });
-                    chartTitleText = `Perbandingan Antar Tahun (${metricLabel})`;
-                    chartSubtitleText = `Evaluasi perkembangan tahunan${selectedKelas ? ' — Kelas ' + selectedKelas : ''}.`;
+                    chartTitleText = `Grafik Garis Perkembangan ${entityName} per Tahun`;
+                    chartSubtitleText = `Perbandingan ${metricLabel.toLowerCase()} antar tahun (${filterDescParts.join(' | ')}).`;
                 } else if (periodType === 'kustom') {
-                    pelFiltered.forEach(d => {
+                    filteredRows.forEach(d => {
                         const key = `${d._date.year}-${String(d._date.month).padStart(2, '0')}`;
                         const b = ensureBucket(key, `${monthNames[d._date.month - 1]} ${d._date.year}`);
-                        b.pelCount++;
-                        b.pelPoin += d._val;
+                        b.count++;
+                        b.weight += d._val;
                     });
-                    presFiltered.forEach(d => {
-                        const key = `${d._date.year}-${String(d._date.month).padStart(2, '0')}`;
-                        const b = ensureBucket(key, `${monthNames[d._date.month - 1]} ${d._date.year}`);
-                        b.presCount++;
-                        b.presSkor += d._val;
-                    });
-                    chartTitleText = `Perkembangan Rentang Kustom (${startDate || 'Awal'} s.d. ${endDate || 'Akhir'})`;
-                    chartSubtitleText = `Pengelompokan otomatis per bulan sesuai rentang tanggal${selectedKelas ? ' — Kelas ' + selectedKelas : ''}.`;
+                    chartTitleText = `Grafik Garis ${entityName} (${startDate || 'Awal'} s.d. ${endDate || 'Akhir'})`;
+                    chartSubtitleText = `Tren ${metricLabel.toLowerCase()} pada rentang tanggal kustom (${filterDescParts.join(' | ')}).`;
                 }
 
                 const sortedBuckets = [...bucketsMap.values()].sort((a, b) => a.key.localeCompare(b.key));
                 labels = sortedBuckets.map(b => b.label);
                 summaryRows = sortedBuckets;
 
-                const pelSeries = sortedBuckets.map(b => metric === 'poin' ? b.pelPoin : b.pelCount);
-                const presSeries = sortedBuckets.map(b => metric === 'poin' ? b.presSkor : b.presCount);
-
-                if (focusMode === 'compare' || focusMode === 'pelanggaran') {
-                    datasets.push({
-                        label: metric === 'poin' ? 'Total Poin Pelanggaran' : 'Jumlah Kasus Pelanggaran',
-                        data: pelSeries,
-                        backgroundColor: chartType === 'line' ? 'rgba(239, 68, 68, 0.18)' : 'rgba(239, 68, 68, 0.85)',
-                        borderColor: '#ef4444',
-                        borderWidth: 2,
-                        borderRadius: 8,
-                        fill: chartType === 'line',
-                        tension: 0.35
-                    });
-                }
-                if (focusMode === 'compare' || focusMode === 'prestasi') {
-                    datasets.push({
-                        label: metric === 'poin' ? 'Total Skor Prestasi' : 'Jumlah Prestasi',
-                        data: presSeries,
-                        backgroundColor: chartType === 'line' ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.85)',
-                        borderColor: '#10b981',
-                        borderWidth: 2,
-                        borderRadius: 8,
-                        fill: chartType === 'line',
-                        tension: 0.35
-                    });
-                }
+                const mainSeries = sortedBuckets.map(b => metric === 'bobot' ? b.weight : b.count);
+                datasets.push({
+                    label: `${metricLabel} ${entityName}`,
+                    data: mainSeries,
+                    borderColor: primaryColor,
+                    backgroundColor: primaryFill,
+                    borderWidth: 3,
+                    pointBackgroundColor: primaryColor,
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 8,
+                    fill: true,
+                    tension: 0.35
+                });
             }
-
-            statLastComputedRows = summaryRows;
 
             // 4. Update Judul & Badge
             document.getElementById('statMainChartTitle').innerText = chartTitleText;
             document.getElementById('statMainChartSubtitle').innerText = chartSubtitleText;
-            document.getElementById('statTotalRecordsBadge').innerText = `${pelFiltered.length} Pelanggaran | ${presFiltered.length} Prestasi`;
+            document.getElementById('statTotalRecordsBadge').innerText = `${filteredRows.length} Data ${entityName}`;
 
-            // 5. Render KPI Ringkasan
-            updateStatKpiCards(pelFiltered, presFiltered, summaryRows, periodType, yearA, yearB, metric);
+            // 5. Render KPI Ringkasan (Khusus Menu Aktif)
+            const kpiItems = updateStatKpiCards(filteredRows, summaryRows, periodType, yearA, yearB, metric, isPrestasi, lowerIsBetter);
 
-            // 6. Render Main Chart
+            // 6. Render Grafik Garis Utama (Selalu Line Chart)
             const mainCtx = document.getElementById('statMainChart');
             if (statMainChartInstance) statMainChartInstance.destroy();
             statMainChartInstance = new Chart(mainCtx, {
-                type: chartType,
+                type: 'line',
                 data: { labels, datasets },
                 options: {
                     responsive: true,
@@ -4663,135 +4645,208 @@
                         y: {
                             beginAtZero: true,
                             ticks: { precision: 0 },
-                            grid: { color: 'rgba(148, 163, 184, 0.18)' }
+                            grid: { color: 'rgba(148, 163, 184, 0.2)' }
                         },
                         x: {
-                            grid: { display: false }
+                            grid: { color: 'rgba(148, 163, 184, 0.1)' }
                         }
                     }
                 }
             });
 
-            // 7. Render Chart per Kelas (Top 10)
-            renderStatKelasChart(pelFiltered, presFiltered, focusMode, metric);
+            // 7. Render Grafik Sebaran per Kelas (Khusus Menu Aktif)
+            renderStatKelasChart(filteredRows, metric, isPrestasi, primaryColor, primaryFill);
 
-            // 8. Render Chart Distribusi Kategori
-            renderStatKategoriChart(pelFiltered, presFiltered, metric);
+            // 8. Render Grafik Kategori (Khusus Menu Aktif)
+            renderStatKategoriChart(filteredRows, metric, isPrestasi);
 
             // 9. Render Tabel Rekapitulasi Evaluasi
-            renderStatSummaryTable(summaryRows, periodType, yearA, yearB, metric);
+            const tableExportMeta = renderStatSummaryTable(summaryRows, periodType, yearA, yearB, metric, isPrestasi, lowerIsBetter);
+
+            // Simpan snapshot lengkap untuk Cetak Dokumen / PDF / Google Docs / Excel
+            statLastComputed = {
+                mode: statActiveSheet,
+                periodType,
+                metric,
+                rows: summaryRows,
+                headers: tableExportMeta.headers,
+                bodyMatrix: tableExportMeta.bodyMatrix,
+                footRow: tableExportMeta.footRow,
+                kpiItems,
+                title: chartTitleText,
+                subtitle: chartSubtitleText,
+                filterInfo: filterDescParts.join(' | ')
+            };
         }
 
-        function updateStatKpiCards(pelFiltered, presFiltered, summaryRows, periodType, yearA, yearB, metric) {
-            const totalPel = pelFiltered.length;
-            const totalPoin = pelFiltered.reduce((s, d) => s + d._val, 0);
-            const totalPres = presFiltered.length;
-            const totalSkor = presFiltered.reduce((s, d) => s + d._val, 0);
+        function updateStatKpiCards(filteredRows, summaryRows, periodType, yearA, yearB, metric, isPrestasi, lowerIsBetter) {
+            const totalCount = filteredRows.length;
+            const totalWeight = filteredRows.reduce((s, d) => s + d._val, 0);
+            const avgWeight = totalCount > 0 ? (totalWeight / totalCount).toFixed(1) : '0';
+            const uniqueStudents = new Set(filteredRows.map(d => String(d.nis || d.nama || '').trim()).filter(Boolean)).size;
 
-            document.getElementById('statKpiPelanggaran').innerText = totalPel.toLocaleString('id-ID');
-            document.getElementById('statKpiPoinSub').innerText = `Total Poin: ${totalPoin.toLocaleString('id-ID')}`;
-            document.getElementById('statKpiPrestasi').innerText = totalPres.toLocaleString('id-ID');
-            document.getElementById('statKpiSkorSub').innerText = `Total Skor: ${totalSkor.toLocaleString('id-ID')}`;
+            const entityName = isPrestasi ? 'Prestasi' : 'Pelanggaran';
+            const weightName = isPrestasi ? 'Skor' : 'Poin';
+            const countUnit = isPrestasi ? 'prestasi' : 'kasus';
 
-            // Hitung tren otomatis
-            let pelTrendHtml = '<span class="text-muted">Belum cukup periode untuk tren</span>';
-            let presTrendHtml = '<span class="text-muted">Belum cukup periode untuk tren</span>';
+            // Card 1 styling & data
+            const card1 = document.getElementById('statKpiCard1');
+            const val1 = document.getElementById('statKpi1Value');
+            const icon1 = document.getElementById('statKpi1Icon');
+            card1.style.borderTop = `4px solid ${isPrestasi ? '#10b981' : '#ef4444'}`;
+            val1.className = `kpi-value ${isPrestasi ? 'text-success' : 'text-danger'}`;
+            icon1.className = `fs-3 opacity-75 ${isPrestasi ? 'text-success' : 'text-danger'}`;
+            icon1.innerHTML = isPrestasi ? '<i class="fas fa-trophy"></i>' : '<i class="fas fa-exclamation-triangle"></i>';
+
+            document.getElementById('statKpi1Label').innerText = isPrestasi ? 'Total Prestasi' : 'Total Kasus Pelanggaran';
+            val1.innerText = totalCount.toLocaleString('id-ID');
+            document.getElementById('statKpi1Sub').innerText = `Melibatkan ${uniqueStudents} siswa unik`;
+
+            // Hitung tren
+            let trendHtml = '<span class="text-muted">Belum cukup periode untuk tren</span>';
+            let trendPlain = 'Belum cukup periode';
+            let evalTitle = 'Belum Ada Data';
+            let evalSub = 'Tambahkan atau ubah rentang filter';
+            let evalBadgeHtml = '<span class="text-muted">-</span>';
+            let evalPlain = '-';
 
             if (periodType === 'banding_tahun') {
-                const sumPelA = summaryRows.reduce((s, r) => s + (metric === 'poin' ? r.pelPoinA : r.pelCountA), 0);
-                const sumPelB = summaryRows.reduce((s, r) => s + (metric === 'poin' ? r.pelPoinB : r.pelCountB), 0);
-                const sumPresA = summaryRows.reduce((s, r) => s + (metric === 'poin' ? r.presSkorA : r.presCountA), 0);
-                const sumPresB = summaryRows.reduce((s, r) => s + (metric === 'poin' ? r.presSkorB : r.presCountB), 0);
+                const sumA = summaryRows.reduce((s, r) => s + (metric === 'bobot' ? r.weightA : r.countA), 0);
+                const sumB = summaryRows.reduce((s, r) => s + (metric === 'bobot' ? r.weightB : r.countB), 0);
+                const tm = calcTrendMeta(sumB, sumA, lowerIsBetter);
+                trendHtml = `${yearA} (${sumA}) → ${yearB} (${sumB}) ${tm.html}`;
+                trendPlain = `${yearA} (${sumA}) ke ${yearB} (${sumB}): ${tm.plain}`;
 
-                pelTrendHtml = `${yearA} (${sumPelA}) → ${yearB} (${sumPelB}) ${calcTrendBadge(sumPelB, sumPelA, true)}`;
-                presTrendHtml = `${yearA} (${sumPresA}) → ${yearB} (${sumPresB}) ${calcTrendBadge(sumPresB, sumPresA, false)}`;
+                if (sumA === 0 && sumB === 0) {
+                    evalTitle = 'Belum Ada Data';
+                    evalSub = `Tahun ${yearA} & ${yearB} kosong`;
+                } else if (sumB === sumA) {
+                    evalTitle = 'Stabil';
+                    evalSub = `Sama antara ${yearA} dan ${yearB}`;
+                    evalBadgeHtml = '<span class="text-primary"><i class="fas fa-equals me-1"></i>Pertahankan konsistensi</span>';
+                    evalPlain = 'Stabil';
+                } else {
+                    const isUp = sumB > sumA;
+                    const isGood = lowerIsBetter ? !isUp : isUp;
+                    evalTitle = isUp ? 'Meningkat' : 'Menurun';
+                    evalSub = `${yearA} (${sumA}) → ${yearB} (${sumB})`;
+                    evalBadgeHtml = isGood
+                        ? `<span class="text-success"><i class="fas fa-check-circle me-1"></i>${isPrestasi ? 'Capaian positif, terus tingkatkan' : 'Perkembangan positif, pelanggaran turun'}</span>`
+                        : `<span class="text-danger"><i class="fas fa-exclamation-circle me-1"></i>${isPrestasi ? 'Perlu dorongan peningkatan prestasi' : 'Perlu penguatan pembinaan tata tertib'}</span>`;
+                    evalPlain = `${evalTitle} (${isGood ? 'Positif' : 'Perlu Evaluasi'})`;
+                }
             } else {
-                const activeRows = summaryRows.filter(r => r.pelCount > 0 || r.presCount > 0);
+                const activeRows = summaryRows.filter(r => r.count > 0);
                 if (activeRows.length >= 2) {
                     const last = activeRows[activeRows.length - 1];
                     const prev = activeRows[activeRows.length - 2];
-                    const pCurr = metric === 'poin' ? last.pelPoin : last.pelCount;
-                    const pPrev = metric === 'poin' ? prev.pelPoin : prev.pelCount;
-                    const prCurr = metric === 'poin' ? last.presSkor : last.presCount;
-                    const prPrev = metric === 'poin' ? prev.presSkor : prev.presCount;
+                    const vCurr = metric === 'bobot' ? last.weight : last.count;
+                    const vPrev = metric === 'bobot' ? prev.weight : prev.count;
+                    const tm = calcTrendMeta(vCurr, vPrev, lowerIsBetter);
+                    trendHtml = `${prev.label} → ${last.label}: ${tm.html}`;
+                    trendPlain = `${prev.label} ke ${last.label}: ${tm.plain}`;
 
-                    pelTrendHtml = `${prev.label} → ${last.label}: ${calcTrendBadge(pCurr, pPrev, true)}`;
-                    presTrendHtml = `${prev.label} → ${last.label}: ${calcTrendBadge(prCurr, prPrev, false)}`;
+                    if (vCurr === vPrev) {
+                        evalTitle = 'Stabil';
+                        evalSub = `${prev.label} (${vPrev}) → ${last.label} (${vCurr})`;
+                        evalBadgeHtml = '<span class="text-primary"><i class="fas fa-equals me-1"></i>Tren periode terakhir stabil</span>';
+                        evalPlain = 'Stabil';
+                    } else {
+                        const isUp = vCurr > vPrev;
+                        const isGood = lowerIsBetter ? !isUp : isUp;
+                        evalTitle = isUp ? 'Meningkat' : 'Menurun';
+                        evalSub = `${prev.label} (${vPrev}) → ${last.label} (${vCurr})`;
+                        evalBadgeHtml = isGood
+                            ? `<span class="text-success"><i class="fas fa-check-circle me-1"></i>${isPrestasi ? 'Perkembangan sangat baik' : 'Pembinaan berjalan efektif'}</span>`
+                            : `<span class="text-danger"><i class="fas fa-exclamation-circle me-1"></i>${isPrestasi ? 'Perlu evaluasi program prestasi' : 'Perlu perhatian & pembinaan ekstra'}</span>`;
+                        evalPlain = `${evalTitle} (${isGood ? 'Positif' : 'Perlu Evaluasi'})`;
+                    }
+                } else if (activeRows.length === 1) {
+                    evalTitle = '1 Periode Aktif';
+                    evalSub = `${activeRows[0].label}: ${activeRows[0].count} ${countUnit}`;
+                    evalBadgeHtml = '<span class="text-muted"><i class="fas fa-info-circle me-1"></i>Minimal 2 periode untuk tren</span>';
+                    evalPlain = '1 Periode Aktif';
                 }
             }
-            document.getElementById('statKpiPelanggaranTrend').innerHTML = pelTrendHtml;
-            document.getElementById('statKpiPrestasiTrend').innerHTML = presTrendHtml;
+            document.getElementById('statKpi1Foot').innerHTML = trendHtml;
 
-            // Rasio & Evaluasi
-            const totalAll = totalPel + totalPres;
-            if (totalAll === 0) {
-                document.getElementById('statKpiRasio').innerText = '0%';
-                document.getElementById('statKpiEvaluasiBadge').innerHTML = '<span class="text-muted">Belum ada data pada filter ini</span>';
-            } else {
-                const presShare = Math.round((totalPres / totalAll) * 100);
-                document.getElementById('statKpiRasio').innerText = `${presShare}% : ${100 - presShare}%`;
-                if (totalPres > totalPel) {
-                    document.getElementById('statKpiEvaluasiBadge').innerHTML = '<span class="text-success"><i class="fas fa-check-circle me-1"></i>Positif — Prestasi mendominasi</span>';
-                } else if (totalPres === totalPel) {
-                    document.getElementById('statKpiEvaluasiBadge').innerHTML = '<span class="text-primary"><i class="fas fa-info-circle me-1"></i>Seimbang — Pertahankan & tingkatkan</span>';
-                } else {
-                    document.getElementById('statKpiEvaluasiBadge').innerHTML = '<span class="text-danger"><i class="fas fa-exclamation-circle me-1"></i>Perlu Evaluasi — Pelanggaran lebih tinggi</span>';
-                }
-            }
+            // Card 2: Total Bobot (Poin / Skor)
+            document.getElementById('statKpi2Label').innerText = `Total ${weightName} ${entityName}`;
+            document.getElementById('statKpi2Value').innerText = totalWeight.toLocaleString('id-ID');
+            document.getElementById('statKpi2Sub').innerText = `Rata-rata: ${avgWeight} ${weightName.toLowerCase()} / ${countUnit}`;
+            document.getElementById('statKpi2Foot').innerText = `Total segmen terpantau: ${summaryRows.length} periode`;
 
-            // Puncak Periode
-            let peakPel = null, peakPres = null;
+            // Card 3: Sorotan Periode (Tertinggi & Terendah)
+            let peak = null, lowest = null;
             summaryRows.forEach(r => {
-                const pelV = metric === 'poin' ? r.pelPoin : r.pelCount;
-                const presV = metric === 'poin' ? r.presSkor : r.presCount;
-                if (pelV > 0 && (!peakPel || pelV > peakPel.val)) peakPel = { label: r.label, val: pelV };
-                if (presV > 0 && (!peakPres || presV > peakPres.val)) peakPres = { label: r.label, val: presV };
+                const v = metric === 'bobot' ? r.weight : r.count;
+                if (v > 0) {
+                    if (!peak || v > peak.val) peak = { label: r.label, val: v };
+                    if (!lowest || v < lowest.val) lowest = { label: r.label, val: v };
+                }
             });
+            const unitTxt = metric === 'bobot' ? weightName.toLowerCase() : countUnit;
+            const peakText = peak ? `${peak.label} (${peak.val} ${unitTxt})` : '-';
+            const lowText = lowest ? `${lowest.label} (${lowest.val} ${unitTxt})` : '-';
 
-            const unitPel = metric === 'poin' ? 'poin' : 'kasus';
-            const unitPres = metric === 'poin' ? 'skor' : 'prestasi';
-            document.getElementById('statKpiPeakPelanggaran').innerHTML = `<span class="text-danger">Pelanggaran tertinggi:</span> ${peakPel ? `${peakPel.label} (${peakPel.val} ${unitPel})` : '-'}`;
-            document.getElementById('statKpiPeakPrestasi').innerHTML = `<span class="text-success">Prestasi tertinggi:</span> ${peakPres ? `${peakPres.label} (${peakPres.val} ${unitPres})` : '-'}`;
-            document.getElementById('statKpiDataRange').innerText = `Periode terpantau: ${summaryRows.length} segmen waktu`;
+            document.getElementById('statKpi3Label').innerText = `Sorotan Periode ${entityName}`;
+            document.getElementById('statKpi3Line1').innerHTML = `<span class="${isPrestasi ? 'text-success' : 'text-danger'}">Tertinggi:</span> ${peakText}`;
+            document.getElementById('statKpi3Line2').innerHTML = `<span class="text-primary">Terendah (Aktif):</span> ${lowText}`;
+            document.getElementById('statKpi3Foot').innerText = periodType === 'banding_tahun' ? `Acuan sorotan: Tahun ${yearB}` : 'Berdasarkan periode yang memiliki data';
+
+            // Card 4: Evaluasi Tren
+            document.getElementById('statKpi4Value').innerText = evalTitle;
+            document.getElementById('statKpi4Sub').innerText = evalSub;
+            document.getElementById('statKpi4Foot').innerHTML = evalBadgeHtml;
+
+            return [
+                { label: isPrestasi ? 'Total Prestasi' : 'Total Kasus Pelanggaran', value: `${totalCount} ${countUnit} (${uniqueStudents} siswa unik)` },
+                { label: `Total ${weightName} ${entityName}`, value: `${totalWeight} ${weightName.toLowerCase()} (rata-rata ${avgWeight} / ${countUnit})` },
+                { label: 'Periode Tertinggi', value: peakText },
+                { label: 'Perubahan Tren', value: trendPlain },
+                { label: 'Kesimpulan Evaluasi', value: evalPlain }
+            ];
         }
 
-        function renderStatKelasChart(pelFiltered, presFiltered, focusMode, metric) {
+        function renderStatKelasChart(filteredRows, metric, isPrestasi, primaryColor, primaryFill) {
+            const entityName = isPrestasi ? 'Prestasi' : 'Pelanggaran';
+            const weightName = isPrestasi ? 'Skor' : 'Poin';
+            const titleEl = document.getElementById('statKelasChartTitle');
+            const subEl = document.getElementById('statKelasChartSub');
+            if (titleEl) titleEl.innerHTML = `<i class="fas fa-chalkboard-teacher me-2"></i>Sebaran ${entityName} per Kelas (Top 10)`;
+            if (subEl) subEl.innerText = `Grafik distribusi ${entityName.toLowerCase()} per kelas sesuai filter aktif.`;
+
             const kelasAgg = new Map();
-            const ensureK = (k) => {
-                const key = String(k || 'Lainnya').trim() || 'Lainnya';
-                if (!kelasAgg.has(key)) kelasAgg.set(key, { kelas: key, pel: 0, pres: 0 });
-                return kelasAgg.get(key);
-            };
-            pelFiltered.forEach(d => { ensureK(d.kelas).pel += (metric === 'poin' ? d._val : 1); });
-            presFiltered.forEach(d => { ensureK(d.kelas).pres += (metric === 'poin' ? d._val : 1); });
+            filteredRows.forEach(d => {
+                const key = String(d.kelas || 'Lainnya').trim() || 'Lainnya';
+                kelasAgg.set(key, (kelasAgg.get(key) || 0) + (metric === 'bobot' ? d._val : 1));
+            });
 
-            const topKelas = [...kelasAgg.values()]
-                .sort((a, b) => (b.pel + b.pres) - (a.pel + a.pres))
+            const topKelas = [...kelasAgg.entries()]
+                .sort((a, b) => b[1] - a[1])
                 .slice(0, 10);
-
-            const datasets = [];
-            if (focusMode === 'compare' || focusMode === 'pelanggaran') {
-                datasets.push({
-                    label: metric === 'poin' ? 'Poin Pelanggaran' : 'Kasus Pelanggaran',
-                    data: topKelas.map(k => k.pel),
-                    backgroundColor: 'rgba(239, 68, 68, 0.8)',
-                    borderRadius: 6
-                });
-            }
-            if (focusMode === 'compare' || focusMode === 'prestasi') {
-                datasets.push({
-                    label: metric === 'poin' ? 'Skor Prestasi' : 'Jumlah Prestasi',
-                    data: topKelas.map(k => k.pres),
-                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                    borderRadius: 6
-                });
-            }
 
             const ctx = document.getElementById('statKelasChart');
             if (statKelasChartInstance) statKelasChartInstance.destroy();
             statKelasChartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: { labels: topKelas.map(k => k.kelas), datasets },
+                type: 'line',
+                data: {
+                    labels: topKelas.length > 0 ? topKelas.map(k => k[0]) : ['Belum ada data'],
+                    datasets: [{
+                        label: metric === 'bobot' ? `${weightName} ${entityName}` : `Jumlah ${entityName}`,
+                        data: topKelas.length > 0 ? topKelas.map(k => k[1]) : [0],
+                        borderColor: primaryColor,
+                        backgroundColor: primaryFill,
+                        borderWidth: 2.5,
+                        pointBackgroundColor: primaryColor,
+                        pointBorderColor: '#ffffff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7,
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
@@ -4804,34 +4859,45 @@
             });
         }
 
-        function renderStatKategoriChart(pelFiltered, presFiltered, metric) {
+        function renderStatKategoriChart(filteredRows, metric, isPrestasi) {
             const counts = new Map();
             let labels = [], values = [], colors = [];
             const titleEl = document.getElementById('statKategoriTitle');
             const subEl = document.getElementById('statKategoriSub');
 
-            if (statKategoriMode === 'pelanggaran') {
+            if (!isPrestasi) {
                 if (titleEl) titleEl.innerHTML = '<i class="fas fa-exclamation-circle text-danger me-2"></i>Top Jenis Pelanggaran';
-                if (subEl) subEl.innerText = '6 jenis pelanggaran paling sering terjadi pada periode filter aktif.';
-                pelFiltered.forEach(d => {
+                if (subEl) subEl.innerText = '6 jenis pelanggaran paling sering tercatat pada filter aktif.';
+                filteredRows.forEach(d => {
                     const name = String(d.pelanggaran || d.kode_pelanggaran || 'Lainnya').trim();
-                    counts.set(name, (counts.get(name) || 0) + (metric === 'poin' ? d._val : 1));
+                    counts.set(name, (counts.get(name) || 0) + (metric === 'bobot' ? d._val : 1));
                 });
                 const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
-                labels = sorted.map(e => e[0].length > 26 ? e[0].substring(0, 26) + '...' : e[0]);
+                labels = sorted.map(e => e[0].length > 28 ? e[0].substring(0, 28) + '...' : e[0]);
                 values = sorted.map(e => e[1]);
                 colors = ['#ef4444', '#f97316', '#f59e0b', '#ec4899', '#8b5cf6', '#64748b'];
             } else {
-                if (titleEl) titleEl.innerHTML = '<i class="fas fa-award text-success me-2"></i>Sebaran Tingkat Prestasi';
-                if (subEl) subEl.innerText = 'Distribusi prestasi berdasarkan tingkat kejuaraan pada periode filter aktif.';
-                presFiltered.forEach(d => {
-                    const name = String(d.tingkat || 'Lainnya').trim();
-                    counts.set(name, (counts.get(name) || 0) + (metric === 'poin' ? d._val : 1));
+                const useJenis = (statPrestasiKatMode === 'jenis');
+                if (titleEl) {
+                    titleEl.innerHTML = useJenis
+                        ? '<i class="fas fa-tags text-primary me-2"></i>Sebaran Jenis Prestasi'
+                        : '<i class="fas fa-award text-success me-2"></i>Sebaran Tingkat Prestasi';
+                }
+                if (subEl) {
+                    subEl.innerText = useJenis
+                        ? 'Perbandingan prestasi Akademik dan Non-Akademik pada filter aktif.'
+                        : 'Distribusi prestasi berdasarkan tingkat lomba pada filter aktif.';
+                }
+                filteredRows.forEach(d => {
+                    const name = String((useJenis ? d.jenis_prestasi : d.tingkat) || 'Lainnya').trim();
+                    counts.set(name, (counts.get(name) || 0) + (metric === 'bobot' ? d._val : 1));
                 });
                 const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
                 labels = sorted.map(e => e[0]);
                 values = sorted.map(e => e[1]);
-                colors = ['#10b981', '#0ea5e9', '#3b82f6', '#8b5cf6', '#f59e0b', '#64748b'];
+                colors = useJenis
+                    ? ['#0ea5e9', '#10b981', '#8b5cf6', '#f59e0b']
+                    : ['#10b981', '#0ea5e9', '#3b82f6', '#8b5cf6', '#f59e0b', '#64748b'];
             }
 
             if (labels.length === 0) {
@@ -4863,132 +4929,157 @@
             });
         }
 
-        function renderStatSummaryTable(rows, periodType, yearA, yearB, metric) {
+        function renderStatSummaryTable(rows, periodType, yearA, yearB, metric, isPrestasi, lowerIsBetter) {
             const thead = document.getElementById('statTableHead');
             const tbody = document.getElementById('statTableBody');
             const tfoot = document.getElementById('statTableFoot');
+            const titleEl = document.getElementById('statTableTitle');
+
+            const entityName = isPrestasi ? 'Prestasi' : 'Pelanggaran';
+            const countLabel = isPrestasi ? 'Jumlah Prestasi' : 'Jumlah Kasus';
+            const weightLabel = isPrestasi ? 'Total Skor' : 'Total Poin';
+            const accentClass = isPrestasi ? 'text-success' : 'text-danger';
+
+            if (titleEl) {
+                titleEl.innerHTML = `<i class="fas fa-table me-2"></i>Rekapitulasi & Evaluasi ${entityName} per Periode`;
+            }
 
             if (periodType === 'banding_tahun') {
+                const headers = [
+                    'Bulan',
+                    `${countLabel} ${yearA}`,
+                    `${weightLabel} ${yearA}`,
+                    `${countLabel} ${yearB}`,
+                    `${weightLabel} ${yearB}`,
+                    `Tren (${metric === 'bobot' ? weightLabel : countLabel})`
+                ];
                 thead.innerHTML = `<tr>
-                    <th>Bulan</th>
-                    <th class="text-center">Pelanggaran ${yearA}</th>
-                    <th class="text-center">Pelanggaran ${yearB}</th>
-                    <th class="text-center">Perubahan Pelanggaran</th>
-                    <th class="text-center">Prestasi ${yearA}</th>
-                    <th class="text-center">Prestasi ${yearB}</th>
-                    <th class="text-center">Perubahan Prestasi</th>
+                    <th>${headers[0]}</th>
+                    <th class="text-center">${headers[1]}</th>
+                    <th class="text-center">${headers[2]}</th>
+                    <th class="text-center">${headers[3]}</th>
+                    <th class="text-center">${headers[4]}</th>
+                    <th class="text-center">${headers[5]}</th>
                 </tr>`;
 
                 let bodyHTML = '';
-                let tPelA = 0, tPelB = 0, tPresA = 0, tPresB = 0;
+                const bodyMatrix = [];
+                let tCntA = 0, tWgtA = 0, tCntB = 0, tWgtB = 0;
 
                 rows.forEach(r => {
-                    const vPelA = metric === 'poin' ? r.pelPoinA : r.pelCountA;
-                    const vPelB = metric === 'poin' ? r.pelPoinB : r.pelCountB;
-                    const vPresA = metric === 'poin' ? r.presSkorA : r.presCountA;
-                    const vPresB = metric === 'poin' ? r.presSkorB : r.presCountB;
-
-                    tPelA += vPelA; tPelB += vPelB; tPresA += vPresA; tPresB += vPresB;
+                    tCntA += r.countA; tWgtA += r.weightA;
+                    tCntB += r.countB; tWgtB += r.weightB;
+                    const vA = metric === 'bobot' ? r.weightA : r.countA;
+                    const vB = metric === 'bobot' ? r.weightB : r.countB;
+                    const tm = calcTrendMeta(vB, vA, lowerIsBetter);
 
                     bodyHTML += `<tr>
                         <td class="fw-semibold">${r.label}</td>
-                        <td class="text-center">${vPelA}</td>
-                        <td class="text-center fw-bold text-danger">${vPelB}</td>
-                        <td class="text-center">${calcTrendBadge(vPelB, vPelA, true)}</td>
-                        <td class="text-center">${vPresA}</td>
-                        <td class="text-center fw-bold text-success">${vPresB}</td>
-                        <td class="text-center">${calcTrendBadge(vPresB, vPresA, false)}</td>
+                        <td class="text-center">${r.countA}</td>
+                        <td class="text-center">${r.weightA}</td>
+                        <td class="text-center fw-bold ${accentClass}">${r.countB}</td>
+                        <td class="text-center fw-bold">${r.weightB}</td>
+                        <td class="text-center">${tm.html}</td>
                     </tr>`;
+                    bodyMatrix.push([r.label, r.countA, r.weightA, r.countB, r.weightB, tm.plain]);
                 });
 
-                tbody.innerHTML = bodyHTML || '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada data</td></tr>';
+                const totTm = calcTrendMeta(metric === 'bobot' ? tWgtB : tCntB, metric === 'bobot' ? tWgtA : tCntA, lowerIsBetter);
+                tbody.innerHTML = bodyHTML || '<tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data</td></tr>';
                 tfoot.innerHTML = `<tr>
-                    <td>TOTAL (${metric === 'poin' ? 'POIN / SKOR' : 'JUMLAH'})</td>
-                    <td class="text-center">${tPelA}</td>
-                    <td class="text-center text-danger">${tPelB}</td>
-                    <td class="text-center">${calcTrendBadge(tPelB, tPelA, true)}</td>
-                    <td class="text-center">${tPresA}</td>
-                    <td class="text-center text-success">${tPresB}</td>
-                    <td class="text-center">${calcTrendBadge(tPresB, tPresA, false)}</td>
+                    <td>TOTAL</td>
+                    <td class="text-center">${tCntA}</td>
+                    <td class="text-center">${tWgtA}</td>
+                    <td class="text-center ${accentClass}">${tCntB}</td>
+                    <td class="text-center">${tWgtB}</td>
+                    <td class="text-center">${totTm.html}</td>
                 </tr>`;
-                return;
+                const footRow = ['TOTAL', tCntA, tWgtA, tCntB, tWgtB, totTm.plain];
+                return { headers, bodyMatrix, footRow };
             }
 
+            const headers = ['Periode', countLabel, weightLabel, `Rata-rata ${isPrestasi ? 'Skor' : 'Poin'}`, 'Perubahan Tren', 'Evaluasi'];
             thead.innerHTML = `<tr>
-                <th>Periode</th>
-                <th class="text-center">Kasus Pelanggaran</th>
-                <th class="text-center">Total Poin</th>
-                <th class="text-center">Tren Pelanggaran</th>
-                <th class="text-center">Jumlah Prestasi</th>
-                <th class="text-center">Total Skor</th>
-                <th class="text-center">Tren Prestasi</th>
-                <th class="text-center">Catatan Evaluasi</th>
+                <th>${headers[0]}</th>
+                <th class="text-center">${headers[1]}</th>
+                <th class="text-center">${headers[2]}</th>
+                <th class="text-center">${headers[3]}</th>
+                <th class="text-center">${headers[4]}</th>
+                <th class="text-center">${headers[5]}</th>
             </tr>`;
 
             if (!rows || rows.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Belum ada data pada filter yang dipilih.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada data pada filter yang dipilih.</td></tr>';
                 tfoot.innerHTML = '';
-                return;
+                return { headers, bodyMatrix: [], footRow: [] };
             }
 
             let bodyHTML = '';
-            let sumPel = 0, sumPoin = 0, sumPres = 0, sumSkor = 0;
+            const bodyMatrix = [];
+            let sumCount = 0, sumWeight = 0;
 
             rows.forEach((r, idx) => {
-                sumPel += r.pelCount;
-                sumPoin += r.pelPoin;
-                sumPres += r.presCount;
-                sumSkor += r.presSkor;
-
+                sumCount += r.count;
+                sumWeight += r.weight;
+                const avg = r.count > 0 ? (r.weight / r.count).toFixed(1) : '0';
                 const prev = idx > 0 ? rows[idx - 1] : null;
-                const pelCurr = metric === 'poin' ? r.pelPoin : r.pelCount;
-                const pelPrev = prev ? (metric === 'poin' ? prev.pelPoin : prev.pelCount) : null;
-                const presCurr = metric === 'poin' ? r.presSkor : r.presCount;
-                const presPrev = prev ? (metric === 'poin' ? prev.presSkor : prev.presCount) : null;
+                const currVal = metric === 'bobot' ? r.weight : r.count;
+                const prevVal = prev ? (metric === 'bobot' ? prev.weight : prev.count) : null;
+                const tm = calcTrendMeta(currVal, prevVal, lowerIsBetter);
 
-                let evalBadge = '<span class="badge bg-light text-muted border">Tidak ada aktivitas</span>';
-                if (r.pelCount > 0 || r.presCount > 0) {
-                    if (r.presCount > r.pelCount) {
-                        evalBadge = '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Sangat Baik</span>';
-                    } else if (r.presCount === r.pelCount) {
-                        evalBadge = '<span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">Seimbang</span>';
+                let evalHtml = '<span class="badge bg-light text-muted border">Tidak ada data</span>';
+                let evalPlain = 'Tidak ada data';
+                if (r.count > 0) {
+                    if (prevVal === null) {
+                        evalHtml = '<span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">Periode Awal</span>';
+                        evalPlain = 'Periode Awal';
+                    } else if (currVal === prevVal) {
+                        evalHtml = '<span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">Stabil</span>';
+                        evalPlain = 'Stabil';
                     } else {
-                        evalBadge = '<span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">Perlu Pembinaan</span>';
+                        const isUp = currVal > prevVal;
+                        const isGood = lowerIsBetter ? !isUp : isUp;
+                        if (isGood) {
+                            evalPlain = isPrestasi ? 'Meningkat (Baik)' : 'Menurun (Baik)';
+                            evalHtml = `<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">${evalPlain}</span>`;
+                        } else {
+                            evalPlain = isPrestasi ? 'Menurun (Evaluasi)' : 'Meningkat (Pembinaan)';
+                            evalHtml = `<span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">${evalPlain}</span>`;
+                        }
                     }
+                } else if (prevVal !== null && prevVal > 0 && !isPrestasi) {
+                    evalPlain = 'Nihil Pelanggaran';
+                    evalHtml = '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25">Nihil Pelanggaran</span>';
                 }
 
                 bodyHTML += `<tr>
                     <td class="fw-semibold">${r.label}</td>
-                    <td class="text-center fw-bold text-danger">${r.pelCount}</td>
-                    <td class="text-center">${r.pelPoin}</td>
-                    <td class="text-center">${calcTrendBadge(pelCurr, pelPrev, true)}</td>
-                    <td class="text-center fw-bold text-success">${r.presCount}</td>
-                    <td class="text-center">${r.presSkor}</td>
-                    <td class="text-center">${calcTrendBadge(presCurr, presPrev, false)}</td>
-                    <td class="text-center">${evalBadge}</td>
+                    <td class="text-center fw-bold ${accentClass}">${r.count}</td>
+                    <td class="text-center">${r.weight}</td>
+                    <td class="text-center">${avg}</td>
+                    <td class="text-center">${tm.html}</td>
+                    <td class="text-center">${evalHtml}</td>
                 </tr>`;
+                bodyMatrix.push([r.label, r.count, r.weight, avg, tm.plain, evalPlain]);
             });
 
+            const totalAvg = sumCount > 0 ? (sumWeight / sumCount).toFixed(1) : '0';
             tbody.innerHTML = bodyHTML;
             tfoot.innerHTML = `<tr>
                 <td>TOTAL KESELURUHAN</td>
-                <td class="text-center text-danger">${sumPel}</td>
-                <td class="text-center">${sumPoin}</td>
+                <td class="text-center ${accentClass}">${sumCount}</td>
+                <td class="text-center">${sumWeight}</td>
+                <td class="text-center">${totalAvg}</td>
                 <td class="text-center">-</td>
-                <td class="text-center text-success">${sumPres}</td>
-                <td class="text-center">${sumSkor}</td>
-                <td class="text-center">-</td>
-                <td class="text-center">${sumPres >= sumPel ? '<span class="text-success">Dominan Positif</span>' : '<span class="text-danger">Perlu Evaluasi</span>'}</td>
+                <td class="text-center">${rows.length} Periode</td>
             </tr>`;
+            const footRow = ['TOTAL KESELURUHAN', sumCount, sumWeight, totalAvg, '-', `${rows.length} Periode`];
+            return { headers, bodyMatrix, footRow };
         }
 
-        function downloadStatChartPNG() {
-            const canvas = document.getElementById('statMainChart');
-            if (!canvas || !statMainChartInstance) {
-                Swal.fire('Info', 'Grafik belum tersedia untuk diunduh.', 'info');
-                return;
-            }
-            // Buat salinan canvas dengan latar belakang putih agar tidak transparan saat dibuka
+        function getWhiteBgChartDataUrl(canvasId) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return '';
             const exportCanvas = document.createElement('canvas');
             exportCanvas.width = canvas.width;
             exportCanvas.height = canvas.height;
@@ -4996,92 +5087,152 @@
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
             ctx.drawImage(canvas, 0, 0);
-
-            const link = document.createElement('a');
-            link.download = `Statistik_Kesiswaan_${getLocalYYYYMMDD(new Date())}.png`;
-            link.href = exportCanvas.toDataURL('image/png', 1.0);
-            link.click();
+            return exportCanvas.toDataURL('image/png', 1.0);
         }
 
-        function exportStatistikExcel() {
-            if (!statLastComputedRows || statLastComputedRows.length === 0) {
-                Swal.fire('Kosong', 'Belum ada data statistik untuk diexport.', 'warning');
-                return;
-            }
-            const periodType = document.getElementById('statPeriodType')?.value || 'bulanan';
-            const rowsToExport = statLastComputedRows.map(r => {
-                if (periodType === 'banding_tahun') {
-                    return {
-                        'Bulan': r.label,
-                        [`Kasus Pelanggaran ${r.yearA}`]: r.pelCountA,
-                        [`Poin Pelanggaran ${r.yearA}`]: r.pelPoinA,
-                        [`Kasus Pelanggaran ${r.yearB}`]: r.pelCountB,
-                        [`Poin Pelanggaran ${r.yearB}`]: r.pelPoinB,
-                        [`Jumlah Prestasi ${r.yearA}`]: r.presCountA,
-                        [`Skor Prestasi ${r.yearA}`]: r.presSkorA,
-                        [`Jumlah Prestasi ${r.yearB}`]: r.presCountB,
-                        [`Skor Prestasi ${r.yearB}`]: r.presSkorB
-                    };
-                }
-                return {
-                    'Periode': r.label,
-                    'Kasus Pelanggaran': r.pelCount,
-                    'Total Poin Pelanggaran': r.pelPoin,
-                    'Jumlah Prestasi': r.presCount,
-                    'Total Skor Prestasi': r.presSkor
-                };
-            });
-
-            const ws = XLSX.utils.json_to_sheet(rowsToExport);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Rekap Statistik');
-            XLSX.writeFile(wb, `Rekap_Statistik_Kesiswaan_${getLocalYYYYMMDD(new Date())}.xlsx`);
-        }
-
-        function printStatistikHTML() {
-            const title = document.getElementById('statMainChartTitle')?.innerText || 'Laporan Statistik Kesiswaan';
-            const subtitle = document.getElementById('statMainChartSubtitle')?.innerText || '';
-            const mainImg = statMainChartInstance ? statMainChartInstance.toBase64Image() : '';
-            const kelasImg = statKelasChartInstance ? statKelasChartInstance.toBase64Image() : '';
-            const tableHTML = document.getElementById('statSummaryTable')?.outerHTML || '';
+        function buildStatReportHTMLContent(forPDF = false) {
+            const entityName = statActiveSheet === 'Prestasi' ? 'Prestasi' : 'Pelanggaran';
+            const accentHex = statActiveSheet === 'Prestasi' ? '#047857' : '#b91c1c';
+            const title = statLastComputed.title || `Laporan Statistik ${entityName}`;
+            const subtitle = statLastComputed.subtitle || '';
+            const kpiItems = statLastComputed.kpiItems || [];
+            const mainImg = statMainChartInstance ? getWhiteBgChartDataUrl('statMainChart') : '';
+            const kelasImg = statKelasChartInstance ? getWhiteBgChartDataUrl('statKelasChart') : '';
+            const katImg = statKategoriChartInstance ? getWhiteBgChartDataUrl('statKategoriChart') : '';
 
             let formattedNip = appTtdNip || '......................................';
             if (formattedNip && !formattedNip.toLowerCase().includes('nip') && formattedNip !== '......................................') {
                 formattedNip = 'NIP. ' + formattedNip;
             }
 
+            let kpiRowsHtml = kpiItems.map(item => `
+                <tr>
+                    <td style="border: 1px solid #cbd5e1; padding: 6px 10px; font-weight: bold; width: 38%; background: #f8fafc;">${item.label}</td>
+                    <td style="border: 1px solid #cbd5e1; padding: 6px 10px;">${item.value}</td>
+                </tr>
+            `).join('');
+
+            let theadCols = (statLastComputed.headers || []).map((h, i) =>
+                `<th style="border: 1px solid #cbd5e1; padding: 7px; background: #f1f5f9; text-align: ${i === 0 ? 'left' : 'center'};">${h}</th>`
+            ).join('');
+
+            let tbodyRows = (statLastComputed.bodyMatrix || []).map(row => `
+                <tr>${row.map((cell, i) =>
+                    `<td style="border: 1px solid #cbd5e1; padding: 6px 7px; text-align: ${i === 0 ? 'left' : 'center'};">${cell}</td>`
+                ).join('')}</tr>
+            `).join('');
+
+            let tfootRow = (statLastComputed.footRow && statLastComputed.footRow.length > 0)
+                ? `<tr>${statLastComputed.footRow.map((cell, i) =>
+                    `<td style="border: 1px solid #cbd5e1; padding: 7px; font-weight: bold; background: #f1f5f9; text-align: ${i === 0 ? 'left' : 'center'};">${cell}</td>`
+                ).join('')}</tr>`
+                : '';
+
+            const imgMaxH = forPDF ? '250px' : '320px';
+            const subImgMaxH = forPDF ? '200px' : '240px';
+
+            return `
+                <div style="font-family: Arial, sans-serif; color: #1e293b; background: #fff; padding: ${forPDF ? '12px' : '0'};">
+                    <div style="text-align: center; border-bottom: 2px solid #1e293b; padding-bottom: 10px; margin-bottom: 16px;">
+                        <div style="font-size: 13px; font-weight: bold; letter-spacing: 0.5px;">SMA NEGERI 9 SURABAYA</div>
+                        <h2 style="margin: 4px 0; font-size: 18px; color: ${accentHex};">LAPORAN STATISTIK ${entityName.toUpperCase()}</h2>
+                        <div style="font-size: 12px; color: #475569;">${title}</div>
+                        <div style="font-size: 11px; color: #64748b; margin-top: 2px;">${subtitle} | Dicetak: ${getTodayIndo()}</div>
+                    </div>
+
+                    <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #0284c7;">A. Ringkasan Evaluasi</h4>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 16px;">
+                        <tbody>${kpiRowsHtml}</tbody>
+                    </table>
+
+                    ${mainImg ? `
+                    <div style="margin-bottom: 16px; page-break-inside: avoid;">
+                        <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #0284c7;">B. Grafik Garis Perkembangan ${entityName}</h4>
+                        <div style="text-align: center; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px;">
+                            <img src="${mainImg}" style="max-width: 100%; max-height: ${imgMaxH};" alt="Grafik Garis">
+                        </div>
+                    </div>` : ''}
+
+                    ${(kelasImg || katImg) ? `
+                    <div style="margin-bottom: 16px; page-break-inside: avoid;">
+                        <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #0284c7;">C. Analisis per Kelas & Kategori</h4>
+                        <table style="width: 100%; border-collapse: collapse;">
+                            <tr>
+                                ${kelasImg ? `<td style="width: 50%; padding: 6px; border: 1px solid #e2e8f0; text-align: center; vertical-align: top;"><img src="${kelasImg}" style="max-width: 100%; max-height: ${subImgMaxH};"></td>` : ''}
+                                ${katImg ? `<td style="width: 50%; padding: 6px; border: 1px solid #e2e8f0; text-align: center; vertical-align: top;"><img src="${katImg}" style="max-width: 100%; max-height: ${subImgMaxH};"></td>` : ''}
+                            </tr>
+                        </table>
+                    </div>` : ''}
+
+                    <div style="margin-bottom: 20px; page-break-inside: avoid;">
+                        <h4 style="margin: 0 0 8px 0; font-size: 13px; color: #0284c7;">D. Tabel Rekapitulasi per Periode</h4>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
+                            <thead><tr>${theadCols}</tr></thead>
+                            <tbody>${tbodyRows}</tbody>
+                            <tfoot>${tfootRow}</tfoot>
+                        </table>
+                    </div>
+
+                    <div style="float: right; width: 260px; margin-top: 20px; font-size: 12.5px; text-align: left; page-break-inside: avoid;">
+                        <p style="margin: 0 0 4px 0;">Surabaya, ${getTodayIndo()}</p>
+                        <p style="margin: 0 0 60px 0;">${appTtdJabatan || 'Mengetahui,'}</p>
+                        <p style="margin: 0;"><b>${appTtdNama || '......................................'}</b></p>
+                        <p style="margin: 2px 0 0 0;">${formattedNip}</p>
+                    </div>
+                    <div style="clear: both;"></div>
+                </div>
+            `;
+        }
+
+        function downloadStatChartPNG() {
+            if (!statMainChartInstance) {
+                Swal.fire('Info', 'Grafik belum tersedia untuk diunduh.', 'info');
+                return;
+            }
+            const dataUrl = getWhiteBgChartDataUrl('statMainChart');
+            const link = document.createElement('a');
+            link.download = `Grafik_Garis_${statActiveSheet}_${getLocalYYYYMMDD(new Date())}.png`;
+            link.href = dataUrl;
+            link.click();
+        }
+
+        function exportStatistikExcel() {
+            if (!statLastComputed.rows || statLastComputed.rows.length === 0) {
+                Swal.fire('Kosong', 'Belum ada data statistik untuk diexport.', 'warning');
+                return;
+            }
+            const headers = statLastComputed.headers || [];
+            const rowsToExport = (statLastComputed.bodyMatrix || []).map(rowArr => {
+                const obj = {};
+                headers.forEach((h, i) => { obj[h] = rowArr[i]; });
+                return obj;
+            });
+
+            const ws = XLSX.utils.json_to_sheet(rowsToExport);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, `Statistik ${statActiveSheet}`);
+            XLSX.writeFile(wb, `Statistik_${statActiveSheet}_${getLocalYYYYMMDD(new Date())}.xlsx`);
+        }
+
+        function printStatistikHTML() {
+            if (!statLastComputed.rows || statLastComputed.rows.length === 0) {
+                Swal.fire('Kosong', 'Belum ada data statistik untuk dicetak.', 'warning');
+                return;
+            }
+            const contentHtml = buildStatReportHTMLContent(false);
             const printWin = window.open('', '_blank');
             printWin.document.write(`
                 <!DOCTYPE html>
                 <html>
                 <head>
-                    <title>${title}</title>
+                    <title>Laporan Statistik ${statActiveSheet}</title>
                     <style>
-                        body { font-family: Arial, sans-serif; margin: 24px; color: #1e293b; }
-                        h2 { text-align: center; margin-bottom: 4px; }
-                        .sub { text-align: center; color: #64748b; font-size: 13px; margin-bottom: 20px; }
-                        .chart-box { text-align: center; margin-bottom: 24px; page-break-inside: avoid; }
-                        .chart-box img { max-width: 100%; max-height: 360px; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; }
-                        table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
-                        th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: center; }
-                        th { background-color: #f1f5f9; }
-                        td:first-child, th:first-child { text-align: left; }
-                        .badge { padding: 2px 6px; border-radius: 4px; font-size: 11px; border: 1px solid #cbd5e1; }
-                        .ttd { float: right; width: 280px; margin-top: 40px; font-size: 14px; text-align: left; page-break-inside: avoid; }
+                        @page { size: 215.9mm 330.2mm; margin: 14mm; }
+                        body { margin: 0; padding: 16px; background: #fff; }
                     </style>
                 </head>
                 <body>
-                    <h2>Laporan Evaluasi: ${title}</h2>
-                    <div class="sub">${subtitle} | Dicetak pada: ${getTodayIndo()}</div>
-                    ${mainImg ? `<div class="chart-box"><img src="${mainImg}" alt="Grafik Utama"></div>` : ''}
-                    ${kelasImg ? `<div class="chart-box"><img src="${kelasImg}" alt="Grafik per Kelas"></div>` : ''}
-                    ${tableHTML}
-                    <div class="ttd">
-                        <p style="margin-bottom: 4px;">Surabaya, ${getTodayIndo()}</p>
-                        <p style="margin-bottom: 65px;">${appTtdJabatan || 'Mengetahui,'}</p>
-                        <p style="margin-bottom: 0;"><b>${appTtdNama || '......................................'}</b></p>
-                        <p style="margin-top: 2px;">${formattedNip}</p>
-                    </div>
+                    ${contentHtml}
                     <script>
                         window.onload = function() {
                             setTimeout(function() { window.print(); window.close(); }, 450);
@@ -5091,6 +5242,98 @@
                 </html>
             `);
             printWin.document.close();
+        }
+
+        function downloadStatistikPDF() {
+            if (!statLastComputed.rows || statLastComputed.rows.length === 0) {
+                Swal.fire('Kosong', 'Belum ada data statistik untuk diunduh ke PDF.', 'warning');
+                return;
+            }
+            startLoading(`Menyiapkan Dokumen PDF Statistik ${statActiveSheet} (F4)...`);
+            setTimeout(() => {
+                const element = document.createElement('div');
+                element.innerHTML = buildStatReportHTMLContent(true);
+
+                const opt = {
+                    margin: 10,
+                    filename: `Laporan_Statistik_${statActiveSheet}_${getLocalYYYYMMDD(new Date())}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true },
+                    jsPDF: { unit: 'mm', format: [215.9, 330.2], orientation: 'portrait' }
+                };
+
+                html2pdf().set(opt).from(element).save().then(() => {
+                    endLoading();
+                    Swal.fire('Berhasil', `Dokumen PDF Statistik ${statActiveSheet} (F4) berhasil diunduh!`, 'success');
+                }).catch(err => {
+                    endLoading();
+                    Swal.fire('Error', 'Gagal membuat PDF: ' + err.toString(), 'error');
+                });
+            }, 300);
+        }
+
+        function generateStatistikDocs() {
+            if (!statLastComputed.rows || statLastComputed.rows.length === 0) {
+                Swal.fire('Kosong', 'Belum ada data statistik untuk dibuatkan dokumen Google Docs.', 'warning');
+                return;
+            }
+            startLoading(`Membuat Dokumen Google Docs Statistik ${statActiveSheet}...`);
+            const payload = {
+                mode: statActiveSheet,
+                title: statLastComputed.title,
+                subtitle: statLastComputed.subtitle,
+                filterInfo: statLastComputed.filterInfo,
+                tanggalCetak: getTodayIndo(),
+                kpiItems: statLastComputed.kpiItems,
+                tableHeaders: statLastComputed.headers,
+                tableRows: statLastComputed.bodyMatrix,
+                tableFoot: statLastComputed.footRow,
+                chartImageBase64: statMainChartInstance ? getWhiteBgChartDataUrl('statMainChart') : '',
+                kelasChartBase64: statKelasChartInstance ? getWhiteBgChartDataUrl('statKelasChart') : '',
+                kategoriChartBase64: statKategoriChartInstance ? getWhiteBgChartDataUrl('statKategoriChart') : '',
+                ttd: {
+                    jabatan: appTtdJabatan,
+                    nama: appTtdNama,
+                    nip: appTtdNip
+                }
+            };
+
+            if (isPreview) {
+                setTimeout(() => {
+                    endLoading();
+                    Swal.fire({
+                        title: 'Simulasi Google Docs',
+                        text: `Dokumen Google Docs Statistik ${statActiveSheet} siap dibuat pada mode Live. Untuk mencetak sekarang di Mode Preview, gunakan opsi "Cetak Laporan (HTML)" atau "Download PDF (F4)".`,
+                        icon: 'info',
+                        confirmButtonText: 'Mengerti'
+                    });
+                }, 800);
+            } else {
+                callApi('generateDokumenStatistik', payload)
+                    .then(res => {
+                        endLoading();
+                        if (res && res.success && res.url) {
+                            Swal.fire({
+                                title: 'Dokumen Statistik Selesai Dibuat!',
+                                text: 'Klik tombol di bawah untuk membuka, mengedit, atau mencetak dokumen Google Docs tersebut.',
+                                icon: 'success',
+                                showCancelButton: true,
+                                confirmButtonText: 'Buka Google Docs',
+                                cancelButtonText: 'Tutup'
+                            }).then(result => {
+                                if (result.isConfirmed) {
+                                    window.open(res.url, '_blank');
+                                }
+                            });
+                        } else {
+                            Swal.fire('Gagal', (res && res.message) || 'Gagal membuat dokumen Google Docs.', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        endLoading();
+                        Swal.fire('Error', err.message, 'error');
+                    });
+            }
         }
     </script>
 </body>
