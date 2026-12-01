@@ -563,7 +563,7 @@
                             <div class="col-md-12 mb-4 hide" id="staffAccessConfig">
                                 <div class="card p-4 border-start border-warning border-4">
                                     <h5 class="fw-bold mb-3 text-warning"><i class="fas fa-lock me-2"></i>Pengaturan Kunci Aplikasi (Admin/Staff)</h5>
-                                    <p class="text-muted small mb-3">Jika fitur ini diaktifkan, peran <b>Wali Kelas, Pembina Ekskul, Tatib, dan Siswa</b> hanya dapat melihat data (Read-Only) dan tidak bisa lagi menambah/mengedit data. Hanya <b>Admin</b> dan <b>Staff</b> yang tetap memiliki akses penuh.</p>
+                                    <p class="text-muted small mb-3">Jika fitur ini diaktifkan, peran <b>Wali Kelas, Pembina Ekskul, dan Siswa</b> hanya dapat melihat data (Read-Only) dan tidak bisa lagi menambah/mengedit data. Peran <b>Admin</b> dan <b>Staff</b> tetap memiliki akses penuh, serta peran <b>Tatib</b> tetap dapat menginput & mengimport data pada menu <b>Pelanggaran</b>.</p>
                                     <div class="form-check form-switch fs-5 mt-2">
                                         <input class="form-check-input" type="checkbox" id="toggleLockApp" onchange="handleToggleLock(this)">
                                         <label class="form-check-label ms-2" for="toggleLockApp" id="labelLockApp" style="font-size: 1rem;"><span class="text-success fw-bold"><i class="fas fa-lock-open"></i> Terbuka (Bisa Input)</span></label>
@@ -771,8 +771,8 @@
                                 
                                 <button type="button" id="btnKelolaKolom" class="btn btn-warning shadow-sm d-flex align-items-center gap-2 hide" onclick="showKelolaKolom()"><i class="fas fa-columns text-dark"></i> Kelola Kolom</button>
                                 <button type="button" class="btn btn-outline-secondary shadow-sm d-flex align-items-center gap-2 btn-action-add bg-white" onclick="showImportFormat()"><i class="fas fa-info-circle"></i> Info Format</button>
-                                <input type="file" id="importFile" class="d-none" accept=".csv" onchange="handleFileImport(event)">
-                                <button type="button" class="btn btn-success shadow-sm d-flex align-items-center gap-2 btn-action-add" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-csv"></i> Import CSV</button>
+                                <input type="file" id="importFile" class="d-none" accept=".csv,.xlsx,.xls" onchange="handleFileImport(event)">
+                                <button type="button" id="btnImportData" class="btn btn-success shadow-sm d-flex align-items-center gap-2 btn-action-add" onclick="document.getElementById('importFile').click()"><i class="fas fa-file-import"></i> Import CSV / Excel</button>
                                 <button type="button" class="btn btn-primary shadow-sm d-flex align-items-center gap-2 btn-action-add" onclick="showFormModal()"><i class="fas fa-plus"></i> Tambah Data</button>
                                 
                                 <div class="dropdown">
@@ -1555,20 +1555,27 @@
             'rekomluar': 'RekomLuar'
         };
 
+        function hasTatibRole(roles) {
+            if (!Array.isArray(roles)) return false;
+            return roles.some(r => r === 'tatib' || r.includes('tatib') || r.includes('tata tertib'));
+        }
+
         function getAccessScope(sheet, user) {
-            if (!user) return { viewAll: false, edit: false, canAccess: false };
+            if (!user) return { viewAll: false, edit: false, canAccess: false, canImport: false };
             const roles = (user.role || '').toString().toLowerCase().split(',').map(r => r.trim());
+            const isTatib = hasTatibRole(roles);
             
             let viewAll = false;
             let edit = false;
             let canAccess = false;
+            let canImport = false;
             
-            if (roles.includes('admin')) { viewAll = true; edit = true; canAccess = true; }
-            else if (roles.includes('staff')) { viewAll = true; edit = (sheet !== 'Users' && sheet !== 'Settings'); canAccess = true; }
+            if (roles.includes('admin')) { viewAll = true; edit = true; canAccess = true; canImport = true; }
+            else if (roles.includes('staff')) { viewAll = true; edit = (sheet !== 'Users' && sheet !== 'Settings'); canAccess = true; canImport = edit; }
             
-            if (roles.includes('tatib')) {
+            if (isTatib) {
                 if (['Siswa', 'Pelanggaran', 'KodePelanggaran', 'Proker'].includes(sheet)) { canAccess = true; viewAll = true; }
-                if (['Pelanggaran', 'KodePelanggaran'].includes(sheet)) edit = true;
+                if (['Pelanggaran', 'KodePelanggaran'].includes(sheet)) { edit = true; canImport = true; }
             }
             
             if (roles.includes('pembina ekskul')) {
@@ -1614,11 +1621,22 @@
                 }
             }
             
+            if (edit && !canImport && !(roles.includes('siswa') && sheet === 'Prestasi')) {
+                canImport = true;
+            }
+
             if (isAppLocked && !roles.includes('admin') && !roles.includes('staff')) {
-                edit = false;
+                // Khusus role Tatib pada menu Pelanggaran tetap diberikan akses input & import data
+                if (isTatib && sheet === 'Pelanggaran') {
+                    edit = true;
+                    canImport = true;
+                } else {
+                    edit = false;
+                    canImport = false;
+                }
             }
             
-            return { viewAll, edit, canAccess };
+            return { viewAll, edit, canAccess, canImport };
         }
 
         window.onload = () => {
@@ -2008,8 +2026,14 @@
             if (currentSheet && currentSheet !== 'Settings' && currentSheet !== 'RekomDalam' && currentSheet !== 'RekomLuar') {
                 const scope = getAccessScope(currentSheet, currentUser);
                 const btnActions = document.querySelectorAll('.btn-action-add');
+                const importBtn = document.getElementById('btnImportData');
+                const infoBtn = document.querySelector('.btn-action-add[onclick="showImportFormat()"]');
                 if (scope.edit) {
                     btnActions.forEach(btn => btn.classList.remove('hide'));
+                    if (!scope.canImport) {
+                        if (importBtn) importBtn.classList.add('hide');
+                        if (infoBtn) infoBtn.classList.add('hide');
+                    }
                 } else {
                     btnActions.forEach(btn => btn.classList.add('hide'));
                 }
@@ -2039,7 +2063,7 @@
             if (isPreview) {
                 let refSiswa = mockDB['Siswa'] || [];
                 const roles = currentUser && currentUser.role ? currentUser.role.toString().toLowerCase().split(',').map(r=>r.trim()) : [];
-                if (!roles.includes('admin') && !roles.includes('staff') && !roles.includes('tatib') && !roles.includes('pembina ekskul') && !roles.includes('ketua osis') && !roles.includes('ketua ekskul') && roles.includes('wali kelas')) {
+                if (!roles.includes('admin') && !roles.includes('staff') && !hasTatibRole(roles) && !roles.includes('pembina ekskul') && !roles.includes('ketua osis') && !roles.includes('ketua ekskul') && roles.includes('wali kelas')) {
                     const diampuList = currentUser && currentUser.kelas_diampu ? currentUser.kelas_diampu.toString().split(',').map(s=>s.trim().toLowerCase()) : [];
                     refSiswa = refSiswa.filter(s => s.kelas && diampuList.includes(s.kelas.toLowerCase()));
                 }
@@ -2054,7 +2078,7 @@
                         if (resSiswa && resSiswa.success) {
                             let refSiswa = resSiswa.data || [];
                             const roles = currentUser && currentUser.role ? currentUser.role.toString().toLowerCase().split(',').map(r => r.trim()) : [];
-                            if (!roles.includes('admin') && !roles.includes('staff') && !roles.includes('tatib') && !roles.includes('pembina ekskul') && !roles.includes('ketua osis') && !roles.includes('ketua ekskul') && roles.includes('wali kelas')) {
+                            if (!roles.includes('admin') && !roles.includes('staff') && !hasTatibRole(roles) && !roles.includes('pembina ekskul') && !roles.includes('ketua osis') && !roles.includes('ketua ekskul') && roles.includes('wali kelas')) {
                                 const diampuList = currentUser && currentUser.kelas_diampu ? currentUser.kelas_diampu.toString().split(',').map(s => s.trim().toLowerCase()) : [];
                                 refSiswa = refSiswa.filter(s => s.kelas && diampuList.includes(s.kelas.toLowerCase()));
                             }
@@ -2472,7 +2496,7 @@
                                 if (res && res.success) {
                                     let refSiswa = res.data || [];
                                     const roles = currentUser && currentUser.role ? currentUser.role.toString().toLowerCase().split(',').map(r => r.trim()) : [];
-                                    if (!roles.includes('admin') && !roles.includes('staff') && !roles.includes('tatib') && !roles.includes('pembina ekskul') && !roles.includes('ketua osis') && !roles.includes('ketua ekskul') && roles.includes('wali kelas')) {
+                                    if (!roles.includes('admin') && !roles.includes('staff') && !hasTatibRole(roles) && !roles.includes('pembina ekskul') && !roles.includes('ketua osis') && !roles.includes('ketua ekskul') && roles.includes('wali kelas')) {
                                         const cleanStr = str => (str || '').toString().replace(/\s+/g, '').toLowerCase();
                                         const diampuList = currentUser && currentUser.kelas_diampu ? currentUser.kelas_diampu.toString().split(',').map(s => cleanStr(s)) : [];
                                         refSiswa = refSiswa.filter(s => s.kelas && diampuList.includes(cleanStr(s.kelas)));
@@ -2501,11 +2525,11 @@
                 
                 const roles = currentUser && currentUser.role ? currentUser.role.toString().toLowerCase().split(',').map(r => r.trim()) : [];
                 
+                const importBtn = document.getElementById('btnImportData');
+                const infoBtn = document.querySelector('.btn-action-add[onclick="showImportFormat()"]');
                 if (scope.edit) {
                     btnActions.forEach(btn => btn.classList.remove('hide'));
-                    if (roles.includes('siswa') && currentSheet === 'Prestasi') {
-                        const importBtn = document.querySelector('.btn-action-add[onclick="document.getElementById(\'importFile\').click()"]');
-                        const infoBtn = document.querySelector('.btn-action-add[onclick="showImportFormat()"]');
+                    if (!scope.canImport) {
                         if (importBtn) importBtn.classList.add('hide');
                         if (infoBtn) infoBtn.classList.add('hide');
                     }
@@ -2520,7 +2544,7 @@
                 }
                 
                 const btnToggleKode = document.getElementById('btnToggleKode');
-                if (currentSheet === 'Pelanggaran' && (roles.includes('admin') || roles.includes('staff'))) {
+                if (currentSheet === 'Pelanggaran' && (roles.includes('admin') || roles.includes('staff') || hasTatibRole(roles))) {
                     if (btnToggleKode) btnToggleKode.classList.remove('hide');
                     updateToggleKodeUI(); 
                 } else {
@@ -2803,7 +2827,7 @@
                     
                     if (currentSheet === 'Siswa') {
                         const isRestrictedRole = roles.includes('pembina ekskul') || roles.includes('ketua osis');
-                        const isPrivilegedRole = roles.includes('admin') || roles.includes('staff') || roles.includes('wali kelas') || roles.includes('tatib');
+                        const isPrivilegedRole = roles.includes('admin') || roles.includes('staff') || roles.includes('wali kelas') || hasTatibRole(roles);
                         if (isRestrictedRole && !isPrivilegedRole) {
                             const allowed = ['nis', 'nama', 'kelas', 'jk', 'agama', 'no_hp'];
                             window.currentDynamicSchema.fields = window.currentDynamicSchema.fields.filter(f => allowed.includes(f.name));
@@ -2874,7 +2898,7 @@
 
                         if (currentSheet === 'Siswa') {
                             const isRestrictedRole = roles.includes('pembina ekskul') || roles.includes('ketua osis');
-                            const isPrivilegedRole = roles.includes('admin') || roles.includes('staff') || roles.includes('wali kelas') || roles.includes('tatib');
+                            const isPrivilegedRole = roles.includes('admin') || roles.includes('staff') || roles.includes('wali kelas') || hasTatibRole(roles);
                             if (isRestrictedRole && !isPrivilegedRole) {
                                 const allowed = ['nis', 'nama', 'kelas', 'jk', 'agama', 'no_hp'];
                                 window.currentDynamicSchema.fields = window.currentDynamicSchema.fields.filter(f => allowed.includes(f.name));
@@ -3260,7 +3284,7 @@
                     const currentRange = (m >= 1 && m <= 6) ? `${y}-01-01|${y}-06-30` : `${y}-07-01|${y}-12-31`;
                     semesterSelect.value = currentRange; 
                     
-                    if (!roles.includes('admin') && !roles.includes('staff')) {
+                    if (!roles.includes('admin') && !roles.includes('staff') && !(hasTatibRole(roles) && currentSheet === 'Pelanggaran')) {
                         semesterSelect.setAttribute('disabled', 'true'); 
                     } else {
                         semesterSelect.removeAttribute('disabled');
@@ -3451,7 +3475,7 @@
             
             if (currentSheet === 'Pelanggaran') {
                 headers = 'tanggal, nis, kode_pelanggaran';
-                autoFillText = '<p class="mt-2 mb-0 text-success small fw-bold"><i class="fas fa-magic me-1"></i> Data Kelas, Nama, Jenis Pelanggaran, dan Poin akan diisi OTOMATIS berdasarkan NIS dan Kode Pelanggaran yang Anda masukkan.</p>';
+                autoFillText = '<p class="mt-2 mb-0 text-success small fw-bold"><i class="fas fa-magic me-1"></i> Data Kelas, Nama, Jenis Pelanggaran, dan Poin akan diisi OTOMATIS berdasarkan NIS dan Kode Pelanggaran yang Anda masukkan. Format tanggal: YYYY-MM-DD (misal: 2026-12-01).</p>';
             } else if (currentSheet === 'Siswa') {
                 autoFillText = '<p class="mt-2 mb-0 text-primary small fw-bold"><i class="fas fa-sync-alt me-1"></i> Siswa dengan kolom <b>desil</b> kategori <b>Desil 1 - Desil 5</b> (atau angka 1-5) akan otomatis disinkronkan ke submenu Siswa Mitra.</p>';
             } else if (currentSheet === 'Ekskul') {
@@ -3459,15 +3483,23 @@
             }
 
             Swal.fire({
-                title: `Format Import CSV: ${schema.title}`,
+                title: `Format Import CSV / Excel: ${schema.title}`,
                 html: `
                     <div class="text-start">
-                        <p class="mb-2 text-secondary small">Pastikan <b>Baris 1</b> (Header) pada file CSV Anda sama persis dengan nama berikut (gunakan huruf kecil semua):</p>
+                        <p class="mb-2 text-secondary small">Mendukung file <b>.CSV</b> maupun <b>Excel (.XLSX / .XLS)</b>. Pastikan <b>Baris 1</b> (Header) berisi nama kolom berikut:</p>
                         <div class="bg-light p-3 rounded-3 border border-secondary border-opacity-25 shadow-sm text-primary" style="font-family: monospace; font-size: 0.9rem; word-break: break-all;">
                             ${headers}
                         </div>
-                        <p class="mt-3 mb-0 text-muted" style="font-size: 0.8rem;">*Sistem otomatis mengabaikan kolom yang tidak sesuai dan mulai membaca data dari Baris ke-2.</p>
+                        <p class="mt-3 mb-2 text-muted" style="font-size: 0.8rem;">*Sistem otomatis mengabaikan kolom yang tidak sesuai dan mulai membaca data dari Baris ke-2.</p>
                         ${autoFillText}
+                        <div class="d-flex flex-wrap gap-2 mt-3 pt-3 border-top">
+                            <button type="button" class="btn btn-sm btn-success fw-semibold" onclick="downloadImportTemplate('xlsx')">
+                                <i class="fas fa-file-excel me-1"></i> Download Template Excel
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-primary fw-semibold" onclick="downloadImportTemplate('csv')">
+                                <i class="fas fa-file-csv me-1"></i> Download Template CSV
+                            </button>
+                        </div>
                     </div>`,
                 icon: 'info',
                 confirmButtonText: 'Saya Mengerti',
@@ -3475,12 +3507,82 @@
             });
         }
 
+        function downloadImportTemplate(format = 'xlsx') {
+            const schema = window.currentDynamicSchema;
+            if (!schema) return;
+
+            let cols = schema.fields.map(f => f.name);
+            let sampleRow = {};
+
+            if (currentSheet === 'Pelanggaran') {
+                cols = ['tanggal', 'nis', 'kode_pelanggaran'];
+                const sampleSiswa = (referenceDataSiswa && referenceDataSiswa[0]) ? referenceDataSiswa[0] : { nis: '1001' };
+                const sampleKode = (referenceDataKodePelanggaran && referenceDataKodePelanggaran[0]) ? referenceDataKodePelanggaran[0] : { kode_pelanggaran: 'P01' };
+                sampleRow = {
+                    tanggal: getLocalYYYYMMDD(new Date()),
+                    nis: String(sampleSiswa.nis || '1001'),
+                    kode_pelanggaran: String(sampleKode.kode_pelanggaran || 'P01')
+                };
+            } else {
+                cols.forEach(c => {
+                    if (c === 'tanggal' || c === 'tanggal_mulai' || c === 'tanggal_selesai') sampleRow[c] = getLocalYYYYMMDD(new Date());
+                    else if (c === 'desil') sampleRow[c] = 'Desil 1';
+                    else sampleRow[c] = '';
+                });
+            }
+
+            if (format === 'csv') {
+                const csvContent = cols.join(',') + '\n' + cols.map(c => `"${String(sampleRow[c] || '').replace(/"/g, '""')}"`).join(',');
+                const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `Template_Import_${currentSheet}.csv`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } else {
+                const ws = XLSX.utils.json_to_sheet([sampleRow], { header: cols });
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Template');
+                XLSX.writeFile(wb, `Template_Import_${currentSheet}.xlsx`);
+            }
+        }
+
+        function normalizeImportedHeaderKey(rawKey) {
+            const key = String(rawKey || '').trim().replace(/^"|"$/g, '').replace(/^\uFEFF/, '').toLowerCase().replace(/\s+/g, '_');
+            if (currentSheet === 'Pelanggaran') {
+                if (key === 'tgl' || key === 'tanggal_pelanggaran') return 'tanggal';
+                if (key === 'nis_siswa') return 'nis';
+                if (key === 'nama_siswa') return 'nama';
+                if (key === 'kode' || key === 'kode_tata_tertib') return 'kode_pelanggaran';
+                if (key === 'jenis_pelanggaran') return 'pelanggaran';
+                if (key === 'poin_pelanggaran' || key === 'bobot_poin') return 'poin';
+            }
+            return key;
+        }
+
+        function normalizeImportedDate(val) {
+            if (val === null || val === undefined || val === '') return '';
+            if (val instanceof Date && !isNaN(val.getTime())) {
+                return getLocalYYYYMMDD(val);
+            }
+            if (typeof val === 'number' && val > 20000 && val < 90000) {
+                const utcDays = Math.floor(val - 25569);
+                const dt = new Date(utcDays * 86400 * 1000);
+                if (!isNaN(dt.getTime())) {
+                    return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+                }
+            }
+            const parsed = parseStatDate(String(val));
+            return parsed ? parsed.ymd : String(val).trim();
+        }
+
         function parseCSV(text) {
             const lines = text.split(/\r?\n/);
             if(lines.length < 2) return [];
             
             const delimiter = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
-            const headers = lines[0].split(delimiter).map(h => h.trim().replace(/^"|"$/g, '').replace(/^\uFEFF/, ''));
+            const headers = lines[0].split(delimiter).map(h => normalizeImportedHeaderKey(h));
             const result = [];
             
             for(let i = 1; i < lines.length; i++) {
@@ -3508,108 +3610,161 @@
             return result;
         }
 
+        function processImportedRows(jsonData) {
+            if (!jsonData || jsonData.length === 0) {
+                Swal.fire('Kosong', 'File kosong atau format kolom tidak sesuai.', 'warning');
+                endLoading();
+                return;
+            }
+
+            jsonData = jsonData.map(rawRow => {
+                const normalized = {};
+                for (let k in rawRow) {
+                    const cleanKey = normalizeImportedHeaderKey(k);
+                    if (!cleanKey) continue;
+                    let v = rawRow[k];
+                    if (v === null || v === undefined) v = '';
+                    if (cleanKey === 'tanggal' || cleanKey === 'tanggal_mulai' || cleanKey === 'tanggal_selesai') {
+                        v = normalizeImportedDate(v);
+                    } else {
+                        v = String(v).trim();
+                    }
+                    normalized[cleanKey] = v;
+                }
+                return normalized;
+            }).filter(r => Object.values(r).some(v => String(v || '').trim() !== ''));
+
+            if (jsonData.length === 0) {
+                Swal.fire('Kosong', 'Tidak ditemukan baris data yang valid di dalam file.', 'warning');
+                endLoading();
+                return;
+            }
+
+            if (currentSheet === 'Pelanggaran') {
+                jsonData = jsonData.map(row => {
+                    if (row.nis) {
+                        const cleanNis = String(row.nis).trim();
+                        const student = referenceDataSiswa.find(s => s && String(s.nis || '').trim() === cleanNis);
+                        if (student) {
+                            row.nama = student.nama || row.nama || '';
+                            row.kelas = student.kelas || row.kelas || '';
+                        }
+                    }
+                    if (row.kode_pelanggaran) {
+                        const cleanKode = String(row.kode_pelanggaran).trim().toLowerCase();
+                        const pelangg = referenceDataKodePelanggaran.find(p => p && String(p.kode_pelanggaran || '').trim().toLowerCase() === cleanKode);
+                        if (pelangg) {
+                            row.kode_pelanggaran = pelangg.kode_pelanggaran;
+                            row.pelanggaran = pelangg.jenis_pelanggaran || row.pelanggaran || '';
+                            row.poin = pelangg.poin !== undefined ? String(pelangg.poin) : (row.poin || '');
+                        }
+                    }
+                    return row;
+                });
+            }
+
+            jsonData = jsonData.map(row => {
+                let secureRow = {};
+                for (let key in row) {
+                    let val = row[key];
+                    if (typeof val === 'string' && /^[0-9]+$/.test(val) && key !== 'poin' && key !== 'skor') {
+                        secureRow[key] = "'" + val;
+                    } else {
+                        secureRow[key] = val;
+                    }
+                }
+                return secureRow;
+            });
+
+            if (isPreview) {
+                setTimeout(() => {
+                    jsonData.forEach((d, i) => {
+                        let mockRow = { ...d, id: Date.now().toString() + i };
+                        for (let key in mockRow) {
+                            if (typeof mockRow[key] === 'string' && mockRow[key].startsWith("'")) {
+                                mockRow[key] = mockRow[key].substring(1);
+                            }
+                        }
+                        if (mockRow.desil !== undefined) {
+                            mockRow.desil = normalizeDesilValue(mockRow.desil);
+                        }
+                        if (currentSheet === 'Ekskul') {
+                            insertIntoEkskulGroup(mockDB[currentSheet], mockRow);
+                        } else {
+                            mockDB[currentSheet].push(mockRow);
+                        }
+                    });
+                    let syncInfo = '';
+                    if (currentSheet === 'Siswa') {
+                        const cnt = syncAllMockSiswaToMitra();
+                        if (cnt > 0) syncInfo = ` & ${cnt} siswa Desil 1-5 disinkronkan ke Siswa Mitra`;
+                    }
+                    if(currentSheet === 'Siswa' || currentSheet === 'KodePelanggaran' || currentSheet === 'Prestasi') loadReferences();
+                    loadData();
+                    endLoading();
+                    Swal.fire('Berhasil', `${jsonData.length} data diimport${syncInfo} (Simulasi)`, 'success');
+                }, 800);
+            } else {
+                callApi('importBulkData', { sheetName: currentSheet, importedData: jsonData, isOverwrite: false })
+                    .then(res => {
+                        endLoading();
+                        if (res && res.success) {
+                            Swal.fire('Berhasil', res.message, 'success');
+                            if (currentSheet === 'Siswa' || currentSheet === 'KodePelanggaran' || currentSheet === 'Prestasi') loadReferences();
+                            loadData();
+                        } else {
+                            Swal.fire('Gagal', res ? res.message : 'Error Server', 'error');
+                        }
+                    })
+                    .catch(err => {
+                        endLoading();
+                        Swal.fire('Error', err.message, 'error');
+                    });
+            }
+        }
+
         function handleFileImport(event) {
             const file = event.target.files[0];
             if (!file) return;
 
-            startLoading('Membaca file CSV...');
+            const scope = getAccessScope(currentSheet, currentUser);
+            if (!scope.edit || !scope.canImport) {
+                Swal.fire('Akses Ditolak', 'Role Anda tidak memiliki izin untuk mengimport data pada menu ini.', 'warning');
+                document.getElementById('importFile').value = '';
+                return;
+            }
+
+            const fileName = (file.name || '').toLowerCase();
+            const isExcel = fileName.endsWith('.xlsx') || fileName.endsWith('.xls');
+            startLoading(isExcel ? 'Membaca file Excel...' : 'Membaca file CSV...');
+
             const reader = new FileReader();
             reader.onload = function(e) {
                 try {
-                    const text = e.target.result;
-                    let jsonData = parseCSV(text);
-
-                    if (jsonData.length === 0) {
-                        Swal.fire('Kosong', 'File CSV kosong atau format tidak sesuai/kolom salah.', 'warning');
-                        endLoading();
-                        return;
-                    }
-
-                    if (currentSheet === 'Pelanggaran') {
-                        jsonData = jsonData.map(row => {
-                            if (row.nis) {
-                                const student = referenceDataSiswa.find(s => s.nis == row.nis);
-                                if (student) {
-                                    row.nama = student.nama;
-                                    row.kelas = student.kelas;
-                                }
-                            }
-                            if (row.kode_pelanggaran) {
-                                const pelangg = referenceDataKodePelanggaran.find(p => p.kode_pelanggaran == row.kode_pelanggaran);
-                                if (pelangg) {
-                                    row.pelanggaran = pelangg.jenis_pelanggaran;
-                                    row.poin = pelangg.poin;
-                                }
-                            }
-                            return row;
-                        });
-                    }
-
-                    jsonData = jsonData.map(row => {
-                        let secureRow = {};
-                        for (let key in row) {
-                            let val = row[key];
-                            if (typeof val === 'string' && /^[0-9]+$/.test(val)) {
-                                secureRow[key] = "'" + val;
-                            } else {
-                                secureRow[key] = val;
-                            }
-                        }
-                        return secureRow;
-                    });
-
-                    if (isPreview) {
-                        setTimeout(() => {
-                            jsonData.forEach((d, i) => {
-                                let mockRow = { ...d, id: Date.now().toString() + i };
-                                for (let key in mockRow) {
-                                    if (typeof mockRow[key] === 'string' && mockRow[key].startsWith("'")) {
-                                        mockRow[key] = mockRow[key].substring(1);
-                                    }
-                                }
-                                if (mockRow.desil !== undefined) {
-                                    mockRow.desil = normalizeDesilValue(mockRow.desil);
-                                }
-                                if (currentSheet === 'Ekskul') {
-                                    insertIntoEkskulGroup(mockDB[currentSheet], mockRow);
-                                } else {
-                                    mockDB[currentSheet].push(mockRow);
-                                }
-                            });
-                            let syncInfo = '';
-                            if (currentSheet === 'Siswa') {
-                                const cnt = syncAllMockSiswaToMitra();
-                                if (cnt > 0) syncInfo = ` & ${cnt} siswa Desil 1-5 disinkronkan ke Siswa Mitra`;
-                            }
-                            if(currentSheet === 'Siswa' || currentSheet === 'KodePelanggaran' || currentSheet === 'Prestasi') loadReferences();
-                            loadData();
-                            endLoading();
-                            Swal.fire('Berhasil', `${jsonData.length} data diimport${syncInfo} (Simulasi)`, 'success');
-                        }, 800);
+                    let jsonData = [];
+                    if (isExcel) {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array', cellDates: true });
+                        const firstSheetName = workbook.SheetNames[0];
+                        const worksheet = workbook.Sheets[firstSheetName];
+                        jsonData = XLSX.utils.sheet_to_json(worksheet, { defval: '' });
                     } else {
-                        callApi('importBulkData', { sheetName: currentSheet, importedData: jsonData, isOverwrite: false })
-                            .then(res => {
-                                endLoading();
-                                if (res && res.success) {
-                                    Swal.fire('Berhasil', res.message, 'success');
-                                    if (currentSheet === 'Siswa' || currentSheet === 'KodePelanggaran' || currentSheet === 'Prestasi') loadReferences();
-                                    loadData();
-                                } else {
-                                    Swal.fire('Gagal', res ? res.message : 'Error Server', 'error');
-                                }
-                            })
-                            .catch(err => {
-                                endLoading();
-                                Swal.fire('Error', err.message, 'error');
-                            });
+                        const text = e.target.result;
+                        jsonData = parseCSV(text);
                     }
+                    processImportedRows(jsonData);
                 } catch (error) {
                     endLoading();
                     Swal.fire('Error', 'Gagal memproses file: ' + error.message, 'error');
                 }
                 document.getElementById('importFile').value = '';
             };
-            reader.readAsText(file, 'UTF-8');
+
+            if (isExcel) {
+                reader.readAsArrayBuffer(file);
+            } else {
+                reader.readAsText(file, 'UTF-8');
+            }
         }
 
         function exportExcel() {
