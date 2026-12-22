@@ -308,9 +308,7 @@
         }
         .sidebar .nav-link.active i.nav-ico { color: #fff; }
 
-        .nav-item-parent {
-            justify-content: space-between;
-        }
+        .nav-item-parent { justify-content: space-between; }
         .nav-item-parent .nav-parent-left {
             display: flex;
             align-items: center;
@@ -749,6 +747,33 @@
             opacity: 0.72;
         }
         .chip-remove:hover { opacity: 1; }
+
+        /* IMPORT FORMAT CHIPS */
+        .col-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .col-pill-req {
+            background: rgba(239, 68, 68, 0.1);
+            color: #b91c1c;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .col-pill-opt {
+            background: rgba(14, 165, 233, 0.1);
+            color: #0369a1;
+            border: 1px solid rgba(14, 165, 233, 0.25);
+        }
+        .col-pill-auto {
+            background: rgba(16, 185, 129, 0.1);
+            color: #047857;
+            border: 1px solid rgba(16, 185, 129, 0.28);
+        }
 
         /* STATISTIK KPI */
         .stat-kpi-card {
@@ -1525,7 +1550,7 @@
                                 <i class="fas fa-columns me-1"></i>Kolom
                             </button>
                             <button type="button" id="btnInfoFormat" class="btn btn-outline-secondary bg-white btn-action-add" onclick="showImportFormat()">
-                                <i class="fas fa-info-circle me-1"></i>Format
+                                <i class="fas fa-file-excel me-1 text-success"></i>Format &amp; Template
                             </button>
                             <input type="file" id="importFile" class="d-none" accept=".csv,.xlsx,.xls" onchange="handleFileImport(event)">
                             <button type="button" id="btnImportData" class="btn btn-success btn-action-add" onclick="document.getElementById('importFile').click()">
@@ -1922,7 +1947,7 @@
         }
 
         /* =====================================================================
-           2. KONSTANTA, PEMETAAN TABEL & SKEMA FORM
+           2. KONSTANTA, PEMETAAN TABEL, SKEMA FORM & SPESIFIKASI IMPORT
            ===================================================================== */
         const TABLE_MAP = {
             'Settings': 'settings',
@@ -1970,11 +1995,167 @@
 
         const EKSKUL_SCOPED_SHEETS = ['Proker', 'PengurusEkskul', 'SiswaEkskul', 'Ekskul'];
         const OSIS_SHEETS = ['PengurusOsis', 'ProkerOsis'];
-        const TEXT_COLS = ['id', 'nis', 'nisn', 'nik', 'no_hp', 'no_hp_ortu', 'no_kip'];
+        const TEXT_ID_COLS = ['id', 'nis', 'nisn', 'nik', 'no_hp', 'no_hp_ortu', 'no_kip', 'kode_pelanggaran', 'username'];
+        const DATE_COLS = ['tanggal', 'tanggal_mulai', 'tanggal_selesai', 'tanggal_lahir'];
         const DEFAULT_EKSKUL_LIST = [
             'Basket', 'Futsal', 'Pramuka', 'PMR', 'Paskibra',
             'Band', 'Dance', 'Tari', 'Rohis', 'KIR', 'Voli', 'Badminton', 'Pencak Silat'
         ];
+
+        // Spesifikasi Template & Aturan Validasi Ketat (All-or-Nothing) per Sheet
+        const IMPORT_SPECS = {
+            'Users': {
+                requiredHeaders: ['username', 'password', 'nama', 'role'],
+                templateCols: ['username', 'password', 'nama', 'role', 'jabatan', 'kelas_diampu'],
+                autoCols: [],
+                uniqueDesc: 'username unik (tidak boleh dobel di file maupun database)',
+                guideNotes: [
+                    'Role ganda dipisahkan dengan koma, contoh: wali kelas, tatib atau siswa, ketua basket.',
+                    'Kelas / Ekskul diampu dipisahkan dengan koma, contoh: 10A, Pramuka.'
+                ]
+            },
+            'Siswa': {
+                requiredHeaders: ['nis', 'kelas', 'nama'],
+                templateCols: ['nis', 'kelas', 'nama', 'jk', 'agama', 'desil', 'nik', 'no_hp', 'nisn', 'tempat_lahir', 'tanggal_lahir', 'alamat_domisili', 'nama_ayah', 'pekerjaan_ayah', 'penghasilan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'penghasilan_ibu', 'no_hp_ortu', 'status_ortu'],
+                autoCols: ['Otomatis sinkron Desil 1-5 ke Siswa Mitra'],
+                uniqueDesc: 'nis unik (tidak boleh dobel di file maupun database)',
+                guideNotes: [
+                    'Format kolom nis, nik, nisn, no_hp, dan no_hp_ortu wajib Teks (@) agar tidak terpotong menjadi E+15.',
+                    'NIK yang diisi akan divalidasi harus 16 digit angka tanpa notasi ilmiah.',
+                    'Nilai Desil valid: Desil 1 s.d. Desil 10 atau Non-Desil. Siswa Desil 1-5 otomatis masuk ke Siswa Mitra.',
+                    'Nilai JK valid: L atau P. Status Ortu valid: Lengkap, Yatim, Piatu, Yatim Piatu.'
+                ]
+            },
+            'KodePelanggaran': {
+                requiredHeaders: ['kode_pelanggaran', 'jenis_pelanggaran', 'poin'],
+                templateCols: ['kode_pelanggaran', 'jenis_pelanggaran', 'poin'],
+                autoCols: [],
+                uniqueDesc: 'kode_pelanggaran unik (tidak boleh dobel di file maupun database)',
+                guideNotes: [
+                    'Poin wajib berupa angka >= 0.',
+                    'Gunakan kode ringkas yang konsisten (misal: P01, P02, P03).'
+                ]
+            },
+            'Proker': {
+                requiredHeaders: ['ekskul', 'tanggal_mulai', 'tanggal_selesai', 'nama_program', 'status'],
+                templateCols: ['ekskul', 'tanggal_mulai', 'tanggal_selesai', 'nama_program', 'deskripsi_program', 'penanggung_jawab', 'status'],
+                autoCols: [],
+                uniqueDesc: 'kombinasi ekskul + nama_program + tanggal_mulai unik',
+                guideNotes: [
+                    'Format tanggal: YYYY-MM-DD (misal: 2026-08-15) atau DD/MM/YYYY.',
+                    'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+                    'Status valid: Rencana, Berjalan, atau Selesai.'
+                ]
+            },
+            'ProkerOsis': {
+                requiredHeaders: ['tanggal_mulai', 'tanggal_selesai', 'nama_program', 'status'],
+                templateCols: ['tanggal_mulai', 'tanggal_selesai', 'nama_program', 'deskripsi_program', 'penanggung_jawab', 'status'],
+                autoCols: [],
+                uniqueDesc: 'kombinasi nama_program + tanggal_mulai unik',
+                guideNotes: [
+                    'Format tanggal: YYYY-MM-DD (misal: 2026-08-15) atau DD/MM/YYYY.',
+                    'Tanggal selesai tidak boleh lebih awal dari tanggal mulai.',
+                    'Status valid: Rencana, Berjalan, atau Selesai.'
+                ]
+            },
+            'Pelanggaran': {
+                requiredHeaders: ['nis', 'kelas', 'tanggal', 'kode_pelanggaran'],
+                templateCols: ['nis', 'kelas', 'tanggal', 'kode_pelanggaran'],
+                autoCols: ['nama', 'pelanggaran', 'poin'],
+                uniqueDesc: 'kombinasi nis + tanggal + kode_pelanggaran unik (anti-dobel)',
+                guideNotes: [
+                    'WAJIB menyertakan NIS & Kelas yang persis cocok dengan Data Siswa.',
+                    'kode_pelanggaran wajib terdaftar di Master Kode Pelanggaran.',
+                    'Kolom nama, jenis pelanggaran, dan poin akan diisi otomatis oleh sistem.',
+                    'Format tanggal: YYYY-MM-DD (misal: 2026-12-22).'
+                ]
+            },
+            'Prestasi': {
+                requiredHeaders: ['nis', 'kelas', 'tanggal', 'event'],
+                templateCols: ['nis', 'kelas', 'tanggal', 'event', 'semester', 'jenis_prestasi', 'tingkat', 'jenis_lomba', 'juara', 'instansi', 'deskripsi', 'skor', 'link_sertifikat', 'status_acc', 'catatan'],
+                autoCols: ['nama', 'semester (bila kosong)', 'skor (bila kosong)'],
+                uniqueDesc: 'kombinasi nis + tanggal + event unik (anti-dobel)',
+                guideNotes: [
+                    'WAJIB menyertakan NIS & Kelas yang cocok dengan Data Siswa.',
+                    'Jenis Prestasi: Akademik / Non-Akademik. Tingkat: Kota / Provinsi / Nasional / Internasional / Online.',
+                    'Kategori Lomba: Individu / Tim. Juara: 1 / 2 / 3 / Harapan 1 / Harapan 2 / Best.',
+                    'Status ACC: Menunggu / Perlu Revisi / Disetujui / Ditolak (kosong = Menunggu).'
+                ]
+            },
+            'SiswaEkskul': {
+                requiredHeaders: ['nis', 'kelas', 'ekskul'],
+                templateCols: ['ekskul', 'nis', 'kelas', 'no_hp'],
+                autoCols: ['nama', 'jk', 'agama', 'no_hp (bila kosong)'],
+                uniqueDesc: 'kombinasi ekskul + nis unik (1 siswa 1 kali per ekskul)',
+                guideNotes: [
+                    'WAJIB menyertakan Ekskul, NIS, dan Kelas yang cocok dengan Data Siswa.',
+                    'Nama, JK, Agama, dan No. HP terisi otomatis dari Data Siswa agar tidak typo.'
+                ]
+            },
+            'Ekskul': {
+                requiredHeaders: ['nis', 'kelas', 'ekskul', 'nilai'],
+                templateCols: ['ekskul', 'nis', 'kelas', 'nama', 'jk', 'agama', 'nilai', 'deskripsi'],
+                autoCols: ['nama', 'jk', 'agama'],
+                uniqueDesc: 'kombinasi ekskul + nis unik (anti-dobel nilai ekskul)',
+                guideNotes: [
+                    'Gunakan tombol "Template Nilai" agar daftar siswa otomatis diambil dari submenu Data Siswa Ekskul.',
+                    'WAJIB menyertakan Ekskul, NIS, Kelas, dan Nilai.',
+                    'Nama, JK, dan Agama disinkronkan ulang dari Data Siswa agar selalu muncul di akun Wali Kelas.'
+                ]
+            },
+            'PengurusEkskul': {
+                requiredHeaders: ['nis', 'kelas', 'ekskul', 'jabatan'],
+                templateCols: ['ekskul', 'nis', 'kelas', 'jabatan', 'no_hp'],
+                autoCols: ['nama', 'jk', 'no_hp (bila kosong)'],
+                uniqueDesc: 'kombinasi ekskul + nis unik',
+                guideNotes: [
+                    'WAJIB menyertakan Ekskul, NIS, Kelas, dan Jabatan.',
+                    'Nama, JK, dan No. HP terisi otomatis dari Data Siswa.'
+                ]
+            },
+            'PengurusOsis': {
+                requiredHeaders: ['nis', 'kelas', 'jabatan'],
+                templateCols: ['nis', 'kelas', 'jabatan', 'no_hp'],
+                autoCols: ['nama', 'jk', 'no_hp (bila kosong)'],
+                uniqueDesc: 'kombinasi nis + jabatan unik',
+                guideNotes: [
+                    'WAJIB menyertakan NIS, Kelas, dan Jabatan.',
+                    'Nama, JK, dan No. HP terisi otomatis dari Data Siswa.'
+                ]
+            },
+            'DataAtlet': {
+                requiredHeaders: ['nis', 'kelas', 'cabang_olahraga'],
+                templateCols: ['nis', 'kelas', 'cabang_olahraga', 'komunitas'],
+                autoCols: ['nama'],
+                uniqueDesc: 'kombinasi nis + cabang_olahraga unik',
+                guideNotes: [
+                    'WAJIB menyertakan NIS, Kelas, dan Cabang Olahraga.',
+                    'Nama terisi otomatis dari Data Siswa.'
+                ]
+            },
+            'Mitra': {
+                requiredHeaders: ['nis', 'kelas'],
+                templateCols: ['nis', 'kelas', 'nik', 'desil', 'status_ortu'],
+                autoCols: ['nama', 'nik (bila kosong)', 'desil (bila kosong)', 'status_ortu (bila kosong)'],
+                uniqueDesc: 'nis unik (anti-dobel)',
+                guideNotes: [
+                    'WAJIB menyertakan NIS & Kelas yang cocok dengan Data Siswa.',
+                    'NIK (bila diisi) wajib berformat Teks (@) 16 digit agar tidak terpotong.',
+                    'Status Ortu valid: Lengkap, Yatim, Piatu, Yatim Piatu.'
+                ]
+            },
+            'SiswaPIP': {
+                requiredHeaders: ['nis', 'kelas', 'no_kip'],
+                templateCols: ['nis', 'kelas', 'no_kip', 'status_pencairan', 'nominal'],
+                autoCols: ['nama'],
+                uniqueDesc: 'nis unik (1 siswa tidak boleh dobel penerima PIP)',
+                guideNotes: [
+                    'WAJIB menyertakan NIS, Kelas, dan No. KIP/PIP.',
+                    'Format no_kip wajib Teks (@) agar tidak terpotong atau berubah menjadi E+.',
+                    'Status valid: Belum Aktivasi, Sudah Aktivasi, Belum Cair, Sudah Cair, Dibatalkan.'
+                ]
+            }
+        };
 
         const SCHEMAS = {
             'Users': {
@@ -2230,7 +2411,7 @@
             Settings: {
                 app_locked: 'false',
                 app_semester: 'Ganjil',
-                app_pengumuman: 'Selamat datang di E-Kesiswaan SMAN 9 Surabaya — Gunakan menu Prestasi untuk pengajuan mandiri siswa.',
+                app_pengumuman: 'Selamat datang di E-Kesiswaan SMAN 9 Surabaya — Gunakan template dari menu Format & Template agar import berbasis NIS & Kelas bebas dobel dan tidak terpotong.',
                 app_ttd_jabatan: 'Mengetahui,\nKepala SMAN 9 Surabaya',
                 app_ttd_nama: 'Drs. Budi Santoso, M.Pd.',
                 app_ttd_nip: '19700101 199802 1 001',
@@ -2337,6 +2518,9 @@
         function cleanNis(val) {
             return String(val === null || val === undefined ? '' : val).replace(/^'/, '').trim();
         }
+        function isScientificNotation(val) {
+            return /^[+-]?[0-9]+([.,][0-9]+)?e[+-]?[0-9]+$/i.test(String(val || '').trim());
+        }
         function toTitleCase(str) {
             return String(str || '').trim().toLowerCase().replace(/\b[a-z]/g, ch => ch.toUpperCase());
         }
@@ -2360,6 +2544,17 @@
         }
         function endLoading() {
             document.getElementById('loading-overlay').style.display = 'none';
+        }
+        function showToast(icon, title) {
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon,
+                title,
+                showConfirmButton: false,
+                timer: 2400,
+                timerProgressBar: true
+            });
         }
 
         function parseDesilNumber(val) {
@@ -2397,30 +2592,30 @@
             return out;
         }
 
+        // Validasi tanggal kalender ketat (menolak 2026-02-31 atau 2026-13-01)
         function parseStatDate(raw) {
             if (!raw) return null;
             const str = String(raw).trim();
             if (!str) return null;
-            let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);
+            let y, mo, d;
+            let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
             if (m) {
-                const y = parseInt(m[1], 10), mo = parseInt(m[2], 10), d = parseInt(m[3], 10);
-                if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
+                y = parseInt(m[1], 10); mo = parseInt(m[2], 10); d = parseInt(m[3], 10);
+            } else {
+                m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
+                if (m) {
+                    d = parseInt(m[1], 10); mo = parseInt(m[2], 10); y = parseInt(m[3], 10);
+                } else {
+                    const dt = new Date(str);
+                    if (isNaN(dt.getTime())) return null;
+                    y = dt.getFullYear(); mo = dt.getMonth() + 1; d = dt.getDate();
                     return { year: y, month: mo, day: d, ymd: `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}` };
                 }
             }
-            m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/);
-            if (m) {
-                const d = parseInt(m[1], 10), mo = parseInt(m[2], 10), y = parseInt(m[3], 10);
-                if (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) {
-                    return { year: y, month: mo, day: d, ymd: `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}` };
-                }
-            }
-            const dt = new Date(str);
-            if (!isNaN(dt.getTime())) {
-                const y = dt.getFullYear(), mo = dt.getMonth() + 1, d = dt.getDate();
-                return { year: y, month: mo, day: d, ymd: `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}` };
-            }
-            return null;
+            if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return null;
+            const check = new Date(y, mo - 1, d);
+            if (check.getFullYear() !== y || check.getMonth() + 1 !== mo || check.getDate() !== d) return null;
+            return { year: y, month: mo, day: d, ymd: `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}` };
         }
 
         /* =====================================================================
@@ -2473,10 +2668,6 @@
             switchMenu('prestasi');
         }
 
-        /**
-         * Deteksi role Ketua Ekskul baik generik ("ketua ekskul") maupun per cabang
-         * ("ketua basket", "ketuabasket", "ketua_futsal", dll.).
-         */
         function extractKetuaEkskulBranch(roleToken) {
             const r = String(roleToken || '').trim().toLowerCase();
             if (!r || r.includes('osis')) return null;
@@ -2693,9 +2884,6 @@
                         (d.nama && cleanKeyStr(d.nama) === cleanKeyStr(user.nama))
                     ));
                 }
-            }
-            if (resultMap.size === 0 && (roles.includes('pembina ekskul') || hasKetuaEkskulRole(roles)) && !EKSKUL_SCOPED_SHEETS.includes(sheet)) {
-                return [...(rawRows || [])];
             }
             return [...resultMap.values()];
         }
@@ -3106,7 +3294,12 @@
             try {
                 if (isPreview) {
                     const u = mockDB.Users.find(x => String(x.id) === String(currentUser.id));
-                    if (u && u.password === oldP) u.password = newP;
+                    if (!u || u.password !== oldP) {
+                        endLoading();
+                        Swal.fire('Gagal', 'Password lama Anda salah!', 'error');
+                        return;
+                    }
+                    u.password = newP;
                     endLoading();
                     Swal.fire('Berhasil', 'Password diperbarui (Simulasi). Silakan login ulang.', 'success');
                     e.target.reset();
@@ -3231,7 +3424,6 @@
                 document.getElementById('count-pelanggaran').innerText = sPel.length;
                 document.getElementById('count-prestasi').innerText = validPrestasi;
 
-                // Tampilkan banner tindak lanjut pengajuan prestasi di Dashboard
                 const notifEl = document.getElementById('dashboardNotifBanner');
                 if (notifEl) {
                     const pendingCount = sPres.filter(p => {
@@ -3331,7 +3523,6 @@
             const fStatusEl = document.getElementById('filterStatusAcc');
             if (fStatusEl) fStatusEl.value = '';
 
-            // Label & judul khusus siswa pada menu Prestasi
             const isSiswaPrestasi = currentSheet === 'Prestasi' && isPureSiswaPrestasiUser(currentUser);
             const btnTambahEl = document.getElementById('btnTambahData');
             if (btnTambahEl) {
@@ -3515,7 +3706,6 @@
             );
             if (hasEkskul && fe) rows = rows.filter(d => d.ekskul && String(d.ekskul).toLowerCase().includes(fe));
 
-            // Hitung & tampilkan strip status pengajuan Prestasi sebelum filter status diterapkan
             if (currentSheet === 'Prestasi') {
                 renderPrestasiStatusStrip(rows, fst);
                 if (fst) {
@@ -3844,7 +4034,6 @@
                         else await sbSaveSetting('app_master_ekskul', JSON.stringify(appMasterEkskulList));
                         renderMasterEkskulSettingsUI();
                     }
-                    // Tambahkan opsi ke dropdown secara langsung
                     const optGroup = document.getElementById('rolePickerKetuaGroup');
                     if (optGroup && !Array.from(optGroup.options).some(o => cleanKeyStr(o.value) === cleanKeyStr(roleName))) {
                         const opt = document.createElement('option');
@@ -4000,7 +4189,6 @@
                 const req = f.req ? 'required' : '';
                 const colSize = (f.type === 'textarea' || f.type === 'role_multi' || f.type === 'diampu_multi') ? 'col-12' : 'col-md-6';
 
-                // Special Multi-Role Dropdown (Data Master)
                 if (f.type === 'role_multi') {
                     const ketuaOpts = allEkskul.map(ex => `<option value="ketua ${escapeHtml(ex.toLowerCase())}">Ketua ${escapeHtml(ex)}</option>`).join('');
                     html += `<div class="col-12">
@@ -4034,7 +4222,6 @@
                     return;
                 }
 
-                // Special Diampu Dropdown (Data Master)
                 if (f.type === 'diampu_multi') {
                     const clsOpts = allClasses.map(k => `<option value="${escapeHtml(k)}">Kelas: ${escapeHtml(k)}</option>`).join('');
                     const exOpts = allEkskul.map(e => `<option value="${escapeHtml(e)}">Ekskul: ${escapeHtml(e)}</option>`).join('');
@@ -4054,7 +4241,6 @@
                     return;
                 }
 
-                // Field status_acc & catatan untuk siswa murni di Prestasi
                 if (currentSheet === 'Prestasi' && f.name === 'status_acc' && isPureSiswaOnPrestasi) {
                     html += `<input type="hidden" name="status_acc" value="Menunggu">`;
                     return;
@@ -4109,7 +4295,7 @@
                     if (isPureSiswaOnPrestasi) {
                         html += `<input type="text" class="form-control" name="nis" id="input-nis" value="${escapeHtml(val || currentUser.username)}" readonly required>`;
                     } else {
-                        const initKelas = data ? val && data.kelas : (kelasChoices.length === 1 ? kelasChoices[0] : '');
+                        const initKelas = data ? data.kelas : (kelasChoices.length === 1 ? kelasChoices[0] : '');
                         const list = initKelas ? referenceDataSiswa.filter(s => cleanKeyStr(s.kelas) === cleanKeyStr(initKelas)) : [];
                         html += `<select class="form-select" name="nis" id="input-nis" ${req} onchange="autoFillSiswa(this.value)"><option value="">-- Pilih Siswa --</option>`;
                         list.forEach(s => { html += `<option value="${escapeHtml(s.nis)}" ${cleanNis(val)===cleanNis(s.nis)?'selected':''}>${escapeHtml(s.nis)} - ${escapeHtml(s.nama)}</option>`; });
@@ -4156,8 +4342,9 @@
 
         async function showFormModal() {
             if (!formModal) formModal = new bootstrap.Modal(document.getElementById('formModal'));
-            if (currentSheet === 'Prestasi' && !isPreview && (!referenceDataSiswa || referenceDataSiswa.length === 0)) {
-                startLoading('Menyiapkan data siswa...');
+            const needsRef = STUDENT_LINKED_SHEETS.includes(currentSheet);
+            if (!isPreview && ((needsRef && referenceDataSiswa.length === 0) || (currentSheet === 'Pelanggaran' && referenceDataKodePelanggaran.length === 0))) {
+                startLoading('Menyiapkan referensi data...');
                 await loadReferences();
                 endLoading();
             }
@@ -4176,9 +4363,15 @@
             formModal.show();
         }
 
-        function editData(id) {
+        async function editData(id) {
             const row = appData.find(d => String(d.id) === String(id));
             if (!row) return;
+            const needsRef = STUDENT_LINKED_SHEETS.includes(currentSheet);
+            if (!isPreview && ((needsRef && referenceDataSiswa.length === 0) || (currentSheet === 'Pelanggaran' && referenceDataKodePelanggaran.length === 0))) {
+                startLoading('Menyiapkan referensi data...');
+                await loadReferences();
+                endLoading();
+            }
             if (!formModal) formModal = new bootstrap.Modal(document.getElementById('formModal'));
             const isSiswaRevisi = currentSheet === 'Prestasi' && isPureSiswaPrestasiUser(currentUser) && String(row.status_acc || '') === 'Perlu Revisi';
             document.getElementById('modalTitle').innerHTML = isSiswaRevisi
@@ -4197,9 +4390,41 @@
         async function handleFormSubmit(e) {
             e.preventDefault();
             const formData = {};
-            new FormData(e.target).forEach((val, key) => { formData[key] = val; });
+            new FormData(e.target).forEach((val, key) => { formData[key] = String(val).trim(); });
 
-            // Validasi & normalisasi khusus menu Prestasi
+            // Validasi manual konsisten anti-dobel
+            const allRowsCurrent = isPreview ? (mockDB[currentSheet] || []) : appData;
+            if (currentSheet === 'Users') {
+                if (!formData.role) {
+                    Swal.fire('Role Wajib', 'Pilih minimal satu Role Akses dari dropdown lalu klik Tambah Role.', 'warning');
+                    return;
+                }
+                const dupU = allRowsCurrent.some(r => String(r.id) !== String(formData.id || '') && cleanKeyStr(r.username) === cleanKeyStr(formData.username));
+                if (dupU) {
+                    Swal.fire('Duplikat', `Username "${formData.username}" sudah digunakan!`, 'warning');
+                    return;
+                }
+            }
+            if (currentSheet === 'Siswa') {
+                if (formData.nik && !/^\d{16}$/.test(formData.nik)) {
+                    Swal.fire('NIK Tidak Valid', 'NIK wajib 16 digit angka (atau kosongkan bila belum ada).', 'warning');
+                    return;
+                }
+                const allSiswa = isPreview ? (mockDB.Siswa || []) : await sbFetchAllRows('Siswa');
+                const dupNis = allSiswa.some(r => String(r.id) !== String(formData.id || '') && cleanNis(r.nis) === cleanNis(formData.nis));
+                if (dupNis) {
+                    Swal.fire('Duplikat', `NIS "${formData.nis}" sudah terdaftar di Data Siswa!`, 'warning');
+                    return;
+                }
+            }
+            if (currentSheet === 'KodePelanggaran') {
+                const dupK = allRowsCurrent.some(r => String(r.id) !== String(formData.id || '') && cleanKeyStr(r.kode_pelanggaran) === cleanKeyStr(formData.kode_pelanggaran));
+                if (dupK) {
+                    Swal.fire('Duplikat', `Kode "${formData.kode_pelanggaran}" sudah ada!`, 'warning');
+                    return;
+                }
+            }
+
             if (currentSheet === 'Prestasi') {
                 const rawLink = String(formData.link_sertifikat || '').trim();
                 if (rawLink) {
@@ -4216,7 +4441,6 @@
                     formData.skor = String(appPrestasiSkor[`${formData.tingkat}_${formData.jenis_lomba}_${formData.juara.replace(/\s+/g, '_')}`] || 0);
                 }
 
-                // Keamanan & alur pengajuan ulang untuk akun Siswa
                 if (isPureSiswaPrestasiUser(currentUser)) {
                     const mySiswa = referenceDataSiswa.find(s => cleanKeyStr(s.nis) === cleanKeyStr(currentUser.username));
                     formData.nis = mySiswa ? String(mySiswa.nis).trim() : String(currentUser.username || '').trim();
@@ -4244,16 +4468,8 @@
                 }
             }
 
-            // Validasi khusus Data Master (minimal 1 role)
-            if (currentSheet === 'Users') {
-                if (!formData.role || !formData.role.trim()) {
-                    Swal.fire('Role Wajib', 'Pilih minimal satu Role Akses dari dropdown lalu klik Tambah Role.', 'warning');
-                    return;
-                }
-            }
             if (formData.desil !== undefined) formData.desil = normalizeDesilValue(formData.desil);
 
-            // Auto-sync dari Master Siswa untuk SiswaEkskul & Ekskul
             if (currentSheet === 'SiswaEkskul' || currentSheet === 'Ekskul') {
                 const ref = (referenceDataSiswa || []).find(s => cleanNis(s.nis) === cleanNis(formData.nis));
                 if (ref) {
@@ -4264,11 +4480,7 @@
                     formData.agama = ref.agama || formData.agama;
                     if (currentSheet === 'SiswaEkskul' && !formData.no_hp) formData.no_hp = ref.no_hp || '';
                 }
-            }
-
-            // Anti-duplikasi anggota di ekskul yang sama
-            if (currentSheet === 'SiswaEkskul') {
-                const list = isPreview ? mockDB.SiswaEkskul : appData;
+                const list = isPreview ? (mockDB[currentSheet] || []) : appData;
                 const dup = list.some(r => String(r.id) !== String(formData.id || '') &&
                     cleanKeyStr(r.ekskul) === cleanKeyStr(formData.ekskul) &&
                     cleanNis(r.nis) === cleanNis(formData.nis));
@@ -4297,7 +4509,6 @@
                     await sbSaveRow(currentSheet, formData);
                 }
 
-                // Sinkronisasi otomatis Siswa -> Mitra & SiswaEkskul
                 let extraMsg = '';
                 if (currentSheet === 'Siswa') {
                     await syncSingleSiswaMitra(formData, oldSiswa?.nis || '', oldSiswa?.desil || '');
@@ -4438,7 +4649,6 @@
                 </div>
             `;
 
-            // Deteksi otomatis isian yang kurang lengkap
             const missing = [];
             if (!hasValidUrl) missing.push('Link bukti sertifikat/foto awarding belum ada atau format URL tidak valid');
             if (!String(row.instansi || '').trim()) missing.push('Instansi penyelenggara belum diisi');
@@ -4671,7 +4881,7 @@
 
             if (nowMitra) {
                 const payload = {
-                    id: existing ? existing.id : (Date.now().toString() + '_m'),
+                    id: existing ? existing.id : (Date.now().toString() + '_m_' + Math.floor(Math.random() * 999)),
                     kelas: siswaObj.kelas || existing?.kelas || '',
                     nis: newNis,
                     nama: siswaObj.nama || existing?.nama || '',
@@ -4692,6 +4902,39 @@
                     if (isPreview) mockDB.Mitra = mockDB.Mitra.filter(m => String(m.id) !== String(existing.id));
                     else await sbDeleteRow('Mitra', existing.id);
                 }
+            }
+        }
+
+        async function syncBulkSiswaMitra(desilRows) {
+            if (!desilRows || desilRows.length === 0) return;
+            const mitraList = isPreview ? [...(mockDB.Mitra || [])] : await sbFetchAllRows('Mitra');
+            const mitraByNis = new Map(mitraList.map(m => [cleanNis(m.nis), m]));
+            const toUpsert = [];
+            desilRows.forEach((s, idx) => {
+                const nis = cleanNis(s.nis);
+                if (!nis || !isDesilMitra(s.desil)) return;
+                const existing = mitraByNis.get(nis);
+                const payload = {
+                    id: existing ? existing.id : (Date.now().toString() + '_mb_' + idx + '_' + Math.floor(Math.random() * 999)),
+                    kelas: s.kelas || existing?.kelas || '',
+                    nis,
+                    nama: s.nama || existing?.nama || '',
+                    nik: s.nik || existing?.nik || '',
+                    desil: normalizeDesilValue(s.desil),
+                    status_ortu: s.status_ortu || existing?.status_ortu || 'Lengkap'
+                };
+                toUpsert.push(payload);
+                mitraByNis.set(nis, payload);
+            });
+            if (toUpsert.length === 0) return;
+            if (isPreview) {
+                toUpsert.forEach(p => {
+                    const i = mockDB.Mitra.findIndex(m => String(m.id) === String(p.id));
+                    if (i > -1) mockDB.Mitra[i] = p;
+                    else mockDB.Mitra.push(p);
+                });
+            } else {
+                await sbBulkInsert('Mitra', toUpsert);
             }
         }
 
@@ -4736,7 +4979,7 @@
             try {
                 const siswaList = isPreview ? (mockDB.Siswa || []) : await sbFetchAllRows('Siswa');
                 const desilList = siswaList.filter(s => isDesilMitra(s.desil));
-                for (const s of desilList) await syncSingleSiswaMitra(s, s.nis, s.desil);
+                await syncBulkSiswaMitra(desilList);
                 endLoading();
                 Swal.fire('Berhasil', `${desilList.length} siswa kategori Desil 1–5 berhasil disinkronkan!`, 'success');
                 loadData();
@@ -4752,6 +4995,7 @@
                 const roles = normalizeRoleList(currentUser?.role);
                 const rawAnggota = isPreview ? [...(mockDB.SiswaEkskul || [])] : await sbFetchAllRows('SiswaEkskul');
                 const siswaList = isPreview ? [...(mockDB.Siswa || [])] : await sbFetchAllRows('Siswa');
+                referenceDataSiswa = siswaList;
                 const siswaMap = new Map(siswaList.map(s => [cleanNis(s.nis), s]));
                 const restrict = !roles.includes('admin') && !roles.includes('staff') && !roles.includes('ketua osis') && (roles.includes('pembina ekskul') || hasKetuaEkskulRole(roles));
                 const allowedKeys = restrict ? getUserEkskulOptions(currentUser).map(cleanKeyStr) : [];
@@ -4769,8 +5013,8 @@
                     const ref = siswaMap.get(n);
                     out.push({
                         ekskul: ex,
-                        kelas: ref ? ref.kelas : (r.kelas || ''),
                         nis: n,
+                        kelas: ref ? ref.kelas : (r.kelas || ''),
                         nama: ref ? ref.nama : (r.nama || ''),
                         jk: ref ? ref.jk : (r.jk || ''),
                         agama: ref ? ref.agama : (r.agama || ''),
@@ -4786,19 +5030,28 @@
                     Swal.fire({
                         icon: 'info',
                         title: 'Belum Ada Anggota',
-                        text: 'Tambahkan anggota terlebih dahulu di submenu Data Siswa Ekskul agar template terisi otomatis.'
+                        html: `<div class="fs-12 text-start">
+                            <p class="mb-2">Belum ada anggota terdaftar pada submenu <b>Data Siswa Ekskul</b>.</p>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary btn-sm" onclick="Swal.close();switchMenu('siswaekskul');"><i class="fas fa-users me-1"></i>Buka Data Siswa Ekskul</button>
+                                <button class="btn btn-success btn-sm" onclick="Swal.close();downloadGenericTemplate('xlsx');"><i class="fas fa-file-excel me-1"></i>Download Template Kosong (.xlsx)</button>
+                            </div>
+                        </div>`,
+                        showConfirmButton: false,
+                        showCancelButton: true,
+                        cancelButtonText: 'Tutup'
                     });
                     return;
                 }
                 const unikEx = [...new Set(out.map(r => r.ekskul))];
                 const selector = unikEx.length > 1
                     ? `<select id="templateEkskulSelect" class="form-select mb-2"><option value="__ALL__">Semua Ekskul (${out.length} siswa)</option>${unikEx.map(e => `<option value="${escapeHtml(e)}">${escapeHtml(e)}</option>`).join('')}</select>`
-                    : `<div class="p-2 rounded bg-light border mb-2 fw-bold text-primary fs-12">${escapeHtml(unikEx[0])} — ${out.length} siswa</div>`;
+                    : `<div class="p-2 rounded bg-light border mb-2 fw-bold text-primary fs-12">${escapeHtml(unikEx[0])} — ${out.length} siswa (terverifikasi dari Data Siswa)</div>`;
                 Swal.fire({
                     title: 'Template Import Nilai Ekskul',
-                    html: `<div class="text-start fs-12">${selector}<p class="text-muted mb-2">Isi kolom <b>nilai</b> &amp; <b>deskripsi</b>, lalu upload lewat tombol <b>Import</b>.</p>
+                    html: `<div class="text-start fs-12">${selector}<p class="text-muted mb-2">Kolom <b>nis</b> &amp; <b>kelas</b> sudah diformat <b>Teks (@)</b> agar tidak terpotong. Cukup isi kolom <b>nilai</b> &amp; <b>deskripsi</b>, lalu upload lewat tombol <b>Import</b>.</p>
                         <div class="d-grid gap-2">
-                            <button class="btn btn-success" onclick="downloadTemplateNilaiFile('xlsx')"><i class="fas fa-file-excel me-1"></i>Download Excel (.xlsx)</button>
+                            <button class="btn btn-success" onclick="downloadTemplateNilaiFile('xlsx')"><i class="fas fa-file-excel me-1"></i>Download Excel (.xlsx + Referensi)</button>
                             <button class="btn btn-outline-primary" onclick="downloadTemplateNilaiFile('csv')"><i class="fas fa-file-csv me-1"></i>Download CSV (.csv)</button>
                         </div></div>`,
                     showConfirmButton: false,
@@ -4808,84 +5061,266 @@
             } catch (err) { endLoading(); Swal.fire('Error', err.message, 'error'); }
         }
 
-        function downloadTemplateNilaiFile(format) {
-            const sel = document.getElementById('templateEkskulSelect')?.value || '__ALL__';
-            const rows = sel === '__ALL__' ? cachedTemplateEkskulRows : cachedTemplateEkskulRows.filter(r => cleanKeyStr(r.ekskul) === cleanKeyStr(sel));
-            const cols = ['ekskul','kelas','nis','nama','jk','agama','nilai','deskripsi'];
-            const safe = (sel === '__ALL__' ? 'Semua' : sel).replace(/[^a-zA-Z0-9_-]+/g, '_');
-            if (format === 'csv') {
-                const csv = cols.join(',') + '\n' + rows.map(r => cols.map(c => `"${String(r[c]||'').replace(/"/g,'""')}"`).join(',')).join('\n');
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-                a.download = `Template_Nilai_Ekskul_${safe}.csv`;
-                a.click();
-            } else {
-                const ws = XLSX.utils.json_to_sheet(rows, { header: cols });
-                for (let r = 1; r <= rows.length; r++) {
-                    const addr = XLSX.utils.encode_cell({ r, c: 2 });
-                    if (ws[addr]) { ws[addr].t = 's'; ws[addr].z = '@'; }
-                }
-                const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, 'Template Nilai');
-                XLSX.writeFile(wb, `Template_Nilai_Ekskul_${safe}.xlsx`);
+        function appendWorkbookGuideAndRefs(wb, sheetName, spec) {
+            const guideRows = [
+                ['PETUNJUK IMPORT DATA — ' + (SCHEMAS[sheetName]?.title || sheetName).toUpperCase()],
+                ['1. Isi data mulai BARIS 2 pada sheet pertama ("' + wb.SheetNames[0] + '"). JANGAN mengubah nama kolom baris 1.'],
+                ['2. Hapus baris contoh sebelum upload data asli agar tidak ikut masuk atau dianggap dobel.'],
+                ['3. Kolom NIS, NIK, NISN, No. HP, No. KIP, dan Kode diformat sebagai TEKS (@) agar angka nol di depan tidak hilang dan tidak berubah jadi E+15.'],
+                ['4. Validasi All-or-Nothing AKTIF: Jika ada 20 baris dan 1 baris saja tidak cocok (NIS/Kelas salah, dobel, kosong, format terpotong, atau tanggal invalid), SELURUH 20 baris GAGAL diimport.'],
+                ['5. Kolom wajib: ' + (spec.requiredHeaders || []).join(', ')],
+                ['6. Aturan anti-dobel: ' + (spec.uniqueDesc || '-')]
+            ];
+            (spec.guideNotes || []).forEach((note, i) => {
+                guideRows.push([(i + 7) + '. ' + note]);
+            });
+            const wsGuide = XLSX.utils.aoa_to_sheet(guideRows);
+            wsGuide['!cols'] = [{ wch: 112 }];
+            XLSX.utils.book_append_sheet(wb, wsGuide, 'Petunjuk');
+
+            if (STUDENT_LINKED_SHEETS.includes(sheetName) && referenceDataSiswa.length > 0) {
+                const refRows = referenceDataSiswa
+                    .slice()
+                    .sort((a, b) => String(a.kelas || '').localeCompare(String(b.kelas || '')) || String(a.nama || '').localeCompare(String(b.nama || '')))
+                    .map(s => ({
+                        nis: cleanNis(s.nis),
+                        kelas: String(s.kelas || ''),
+                        nama: String(s.nama || ''),
+                        jk: String(s.jk || '')
+                    }));
+                const wsRef = XLSX.utils.json_to_sheet(refRows, { header: ['nis', 'kelas', 'nama', 'jk'] });
+                forceSheetTextColumns(wsRef, ['nis', 'kelas', 'nama', 'jk'], ['nis', 'kelas']);
+                wsRef['!cols'] = [{ wch: 16 }, { wch: 12 }, { wch: 30 }, { wch: 6 }];
+                XLSX.utils.book_append_sheet(wb, wsRef, 'Referensi Siswa');
             }
-            Swal.close();
+
+            if (sheetName === 'Pelanggaran' && referenceDataKodePelanggaran.length > 0) {
+                const kodeRows = referenceDataKodePelanggaran.map(k => ({
+                    kode_pelanggaran: String(k.kode_pelanggaran || ''),
+                    jenis_pelanggaran: String(k.jenis_pelanggaran || ''),
+                    poin: String(k.poin || '0')
+                }));
+                const wsKode = XLSX.utils.json_to_sheet(kodeRows, { header: ['kode_pelanggaran', 'jenis_pelanggaran', 'poin'] });
+                forceSheetTextColumns(wsKode, ['kode_pelanggaran', 'jenis_pelanggaran', 'poin'], ['kode_pelanggaran']);
+                wsKode['!cols'] = [{ wch: 18 }, { wch: 44 }, { wch: 8 }];
+                XLSX.utils.book_append_sheet(wb, wsKode, 'Referensi Kode');
+            }
         }
 
-        /* =====================================================================
-           15. IMPORT CSV / EXCEL (VALIDASI ALL-OR-NOTHING BERBASIS NIS & KELAS)
-           ===================================================================== */
-        function showImportFormat() {
-            const schema = window.currentDynamicSchema;
-            let cols = schema.fields.map(f => f.name).join(', ');
-            if (currentSheet === 'Pelanggaran') cols = 'tanggal, nis, kelas, kode_pelanggaran';
-            if (currentSheet === 'SiswaEkskul') cols = 'ekskul, nis, kelas';
-            const isLinked = STUDENT_LINKED_SHEETS.includes(currentSheet);
-            Swal.fire({
-                title: `Format Import: ${schema.title}`,
-                html: `<div class="text-start fs-12">
-                    <div class="bg-light p-2 rounded border font-monospace text-primary mb-2">${escapeHtml(cols)}</div>
-                    ${isLinked ? '<div class="alert alert-warning py-2 fs-11 mb-2"><i class="fas fa-shield-alt me-1"></i><b>Validasi All-or-Nothing aktif:</b> Jika ada 1 baris saja yang <b>NIS</b> atau <b>Kelas</b> tidak cocok dengan Data Siswa, <b>seluruh data dibatalkan (0 masuk)</b> dan muncul laporan perbaikannya.</div>' : ''}
-                    <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-success" onclick="downloadGenericTemplate('xlsx')"><i class="fas fa-file-excel me-1"></i>Template Excel</button>
-                        <button class="btn btn-sm btn-outline-primary" onclick="downloadGenericTemplate('csv')"><i class="fas fa-file-csv me-1"></i>Template CSV</button>
-                    </div>
-                </div>`,
-                confirmButtonText: 'Mengerti'
+        function forceSheetTextColumns(ws, cols, textCols) {
+            if (!ws || !ws['!ref']) return;
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            textCols.forEach(tc => {
+                const cIdx = cols.indexOf(tc);
+                if (cIdx === -1) return;
+                for (let r = range.s.r + 1; r <= range.e.r; r++) {
+                    const addr = XLSX.utils.encode_cell({ r, c: cIdx });
+                    if (ws[addr]) {
+                        ws[addr].t = 's';
+                        ws[addr].z = '@';
+                        ws[addr].v = String(ws[addr].v === undefined || ws[addr].v === null ? '' : ws[addr].v);
+                    }
+                }
             });
         }
 
-        function downloadGenericTemplate(fmt) {
-            if (currentSheet === 'Ekskul') { Swal.close(); showTemplateNilaiEkskulModal(); return; }
-            const sample = referenceDataSiswa[0] || { nis: '1001', kelas: '10A', nama: 'Andi Siswa' };
-            let cols = (window.currentDynamicSchema?.fields || []).map(f => f.name);
-            let row = {};
-            if (currentSheet === 'Pelanggaran') {
-                cols = ['tanggal','nis','kelas','kode_pelanggaran'];
-                row = { tanggal: getLocalYYYYMMDD(), nis: cleanNis(sample.nis), kelas: sample.kelas, kode_pelanggaran: referenceDataKodePelanggaran[0]?.kode_pelanggaran || 'P01' };
-            } else if (currentSheet === 'SiswaEkskul') {
-                cols = ['ekskul','nis','kelas'];
-                row = { ekskul: getUserEkskulOptions(currentUser)[0] || 'Basket', nis: cleanNis(sample.nis), kelas: sample.kelas };
-            } else {
-                cols.forEach(c => {
-                    if (c === 'nis') row[c] = cleanNis(sample.nis);
-                    else if (c === 'kelas') row[c] = sample.kelas;
-                    else if (c === 'nama') row[c] = sample.nama;
-                    else if (c === 'tanggal' || c === 'tanggal_mulai' || c === 'tanggal_selesai') row[c] = getLocalYYYYMMDD();
-                    else row[c] = '';
-                });
+        function downloadTemplateNilaiFile(format) {
+            const sel = document.getElementById('templateEkskulSelect')?.value || '__ALL__';
+            const rows = sel === '__ALL__' ? cachedTemplateEkskulRows : cachedTemplateEkskulRows.filter(r => cleanKeyStr(r.ekskul) === cleanKeyStr(sel));
+            if (!rows.length) {
+                Swal.fire('Kosong', 'Tidak ada data anggota untuk ekskul yang dipilih.', 'warning');
+                return;
             }
-            if (fmt === 'csv') {
-                const csv = cols.join(',') + '\n' + cols.map(c => `"${String(row[c]||'').replace(/"/g,'""')}"`).join(',');
+            const customCols = Array.isArray(appCustomColsMap.Ekskul) ? appCustomColsMap.Ekskul : [];
+            const cols = ['ekskul','nis','kelas','nama','jk','agama','nilai','deskripsi', ...customCols];
+            const safe = (sel === '__ALL__' ? 'Semua' : sel).replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const cleanRows = rows.map(r => {
+                const o = {};
+                cols.forEach(c => { o[c] = c === 'nis' ? cleanNis(r[c]) : String(r[c] || ''); });
+                return o;
+            });
+
+            if (format === 'csv') {
+                const csv = cols.join(',') + '\n' + cleanRows.map(r => cols.map(c => `"${String(r[c] || '').replace(/"/g, '""')}"`).join(',')).join('\n');
                 const a = document.createElement('a');
                 a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-                a.download = `Template_Import_${currentSheet}.csv`;
+                a.download = `Template_Nilai_Ekskul_${safe}_${getLocalYYYYMMDD()}.csv`;
                 a.click();
             } else {
-                const ws = XLSX.utils.json_to_sheet([row], { header: cols });
+                const ws = XLSX.utils.json_to_sheet(cleanRows, { header: cols });
+                forceSheetTextColumns(ws, cols, ['nis', 'kelas', 'ekskul']);
+                ws['!cols'] = cols.map(c => ({ wch: c === 'nama' || c === 'deskripsi' ? 28 : (c === 'ekskul' ? 18 : 13) }));
                 const wb = XLSX.utils.book_new();
-                XLSX.utils.book_append_sheet(wb, ws, 'Template');
-                XLSX.writeFile(wb, `Template_Import_${currentSheet}.xlsx`);
+                XLSX.utils.book_append_sheet(wb, ws, 'Data Import');
+                appendWorkbookGuideAndRefs(wb, 'Ekskul', IMPORT_SPECS.Ekskul);
+                XLSX.writeFile(wb, `Template_Nilai_Ekskul_${safe}_${getLocalYYYYMMDD()}.xlsx`);
+            }
+            showToast('success', `Template Nilai Ekskul (${rows.length} siswa) berhasil diunduh!`);
+        }
+
+        /* =====================================================================
+           15. FORMAT & TEMPLATE IMPORT + VALIDASI KETAT ALL-OR-NOTHING
+           ===================================================================== */
+        function getTemplateColsForSheet(sheetName) {
+            const spec = IMPORT_SPECS[sheetName];
+            const base = spec ? [...spec.templateCols] : (window.currentDynamicSchema?.fields || []).map(f => f.name);
+            const customCols = Array.isArray(appCustomColsMap[sheetName]) ? appCustomColsMap[sheetName] : [];
+            customCols.forEach(c => { if (c && !base.includes(c)) base.push(c); });
+            return base;
+        }
+
+        function buildSampleRowForSheet(sheetName, cols) {
+            const sample = referenceDataSiswa[0] || { nis: '1001', kelas: '10A', nama: 'Andi Siswa', jk: 'L', agama: 'Islam', nik: '3578011205090001', no_hp: '08123456789', desil: 'Desil 2', status_ortu: 'Lengkap' };
+            const sampleKode = referenceDataKodePelanggaran[0]?.kode_pelanggaran || 'P01';
+            const userEx = getUserEkskulOptions(currentUser)[0] || 'Basket';
+            const today = getLocalYYYYMMDD();
+            const row = {};
+
+            cols.forEach(c => {
+                if (c === 'nis') row[c] = sheetName === 'Siswa' ? '2099' : cleanNis(sample.nis);
+                else if (c === 'kelas') row[c] = String(sample.kelas || '10A');
+                else if (c === 'nama') row[c] = sheetName === 'Siswa' ? 'Contoh Nama Siswa' : (sheetName === 'Users' ? 'Nama Lengkap User' : String(sample.nama || ''));
+                else if (c === 'jk') row[c] = String(sample.jk || 'L');
+                else if (c === 'agama') row[c] = String(sample.agama || 'Islam');
+                else if (c === 'nik') row[c] = sheetName === 'Siswa' ? '3578011205099999' : String(sample.nik || '3578011205090001');
+                else if (c === 'nisn') row[c] = '0098765432';
+                else if (c === 'no_hp') row[c] = String(sample.no_hp || '08123456789');
+                else if (c === 'no_hp_ortu') row[c] = '08129876543';
+                else if (c === 'desil') row[c] = 'Desil 2';
+                else if (c === 'status_ortu') row[c] = 'Lengkap';
+                else if (c === 'username') row[c] = 'guru_contoh';
+                else if (c === 'password') row[c] = 'PassAman2026!';
+                else if (c === 'role') row[c] = 'wali kelas, tatib';
+                else if (c === 'jabatan') row[c] = sheetName === 'Users' ? 'Wali Kelas & Tatib' : 'Ketua';
+                else if (c === 'kelas_diampu') row[c] = '10A';
+                else if (c === 'kode_pelanggaran') row[c] = sheetName === 'KodePelanggaran' ? 'P99' : String(sampleKode);
+                else if (c === 'jenis_pelanggaran') row[c] = 'Contoh Jenis Pelanggaran';
+                else if (c === 'poin') row[c] = '10';
+                else if (c === 'tanggal' || c === 'tanggal_mulai') row[c] = today;
+                else if (c === 'tanggal_selesai') row[c] = today;
+                else if (c === 'tanggal_lahir') row[c] = '2009-05-12';
+                else if (c === 'ekskul') row[c] = userEx;
+                else if (c === 'nama_program') row[c] = 'Latihan Rutin Semester Genap';
+                else if (c === 'penanggung_jawab') row[c] = 'Pembina';
+                else if (c === 'status') row[c] = 'Rencana';
+                else if (c === 'semester') row[c] = appSemester || 'Ganjil';
+                else if (c === 'jenis_prestasi') row[c] = 'Akademik';
+                else if (c === 'tingkat') row[c] = 'Kota';
+                else if (c === 'jenis_lomba') row[c] = 'Individu';
+                else if (c === 'juara') row[c] = '1';
+                else if (c === 'event') row[c] = 'Olimpiade Sains Pelajar';
+                else if (c === 'instansi') row[c] = 'Dinas Pendidikan';
+                else if (c === 'skor') row[c] = '10';
+                else if (c === 'link_sertifikat') row[c] = 'https://drive.google.com/...';
+                else if (c === 'status_acc') row[c] = 'Menunggu';
+                else if (c === 'nilai') row[c] = 'A';
+                else if (c === 'deskripsi') row[c] = 'Aktif mengikuti kegiatan';
+                else if (c === 'cabang_olahraga') row[c] = 'Basket';
+                else if (c === 'no_kip') row[c] = 'KIP20269999';
+                else if (c === 'status_pencairan') row[c] = 'Sudah Aktivasi';
+                else if (c === 'nominal') row[c] = '1800000';
+                else row[c] = '';
+            });
+            return row;
+        }
+
+        async function showImportFormat() {
+            const schema = window.currentDynamicSchema || SCHEMAS[currentSheet];
+            const spec = IMPORT_SPECS[currentSheet] || { requiredHeaders: [], templateCols: [], autoCols: [], uniqueDesc: '-', guideNotes: [] };
+
+            if (!isPreview && ((STUDENT_LINKED_SHEETS.includes(currentSheet) && referenceDataSiswa.length === 0) || (currentSheet === 'Pelanggaran' && referenceDataKodePelanggaran.length === 0))) {
+                startLoading('Memuat referensi template...');
+                await loadReferences();
+                endLoading();
+            }
+
+            const allCols = getTemplateColsForSheet(currentSheet);
+            const reqSet = new Set(spec.requiredHeaders || []);
+            const pillsHtml = allCols.map(c => {
+                const isReq = reqSet.has(c);
+                return `<span class="col-pill ${isReq ? 'col-pill-req' : 'col-pill-opt'}">${escapeHtml(c)}${isReq ? ' *' : ''}</span>`;
+            }).join(' ');
+
+            const autoHtml = (spec.autoCols || []).length > 0
+                ? `<div class="mb-2"><div class="fs-11 fw-bold text-success mb-1"><i class="fas fa-magic me-1"></i>Terisi / Disinkronkan Otomatis oleh Sistem:</div><div class="d-flex flex-wrap gap-1">${spec.autoCols.map(a => `<span class="col-pill col-pill-auto">${escapeHtml(a)}</span>`).join('')}</div></div>`
+                : '';
+
+            const notesHtml = (spec.guideNotes || []).map(n => `<li>${escapeHtml(n)}</li>`).join('');
+            const isLinked = STUDENT_LINKED_SHEETS.includes(currentSheet);
+
+            Swal.fire({
+                title: `Format & Template Import`,
+                width: '680px',
+                html: `<div class="text-start fs-12">
+                    <div class="fw-bold text-primary mb-2">${escapeHtml(schema.title)}</div>
+
+                    <div class="p-2 px-3 rounded-3 bg-light border mb-2">
+                        <div class="fs-11 fw-bold text-dark mb-1">Susunan Kolom Baris 1 (<span class="text-danger">* wajib diisi</span>):</div>
+                        <div class="d-flex flex-wrap gap-1">${pillsHtml}</div>
+                    </div>
+
+                    ${autoHtml}
+
+                    <div class="alert alert-danger py-2 px-3 fs-11 mb-2">
+                        <div class="fw-bold mb-1"><i class="fas fa-shield-alt me-1"></i>Perlindungan All-or-Nothing &amp; Anti-Dobel Aktif:</div>
+                        <ul class="mb-0 ps-3">
+                            ${isLinked ? '<li>Semua baris <b>WAJIB</b> memiliki kolom <b>NIS &amp; Kelas</b> yang cocok dengan <b>Data Siswa</b>.</li>' : ''}
+                            <li><b>Anti-dobel:</b> ${escapeHtml(spec.uniqueDesc)}.</li>
+                            <li>Jika file berisi <b>20 baris</b> dan hanya <b>1 baris</b> yang tidak sesuai (NIS/Kelas salah, dobel, kosong, tanggal invalid, atau angka terpotong <code>E+</code>), maka <b>SELURUH 20 baris gagal diimport (0 masuk)</b>.</li>
+                        </ul>
+                    </div>
+
+                    ${notesHtml ? `<ul class="fs-11 text-muted ps-3 mb-3">${notesHtml}</ul>` : ''}
+
+                    <div class="d-flex flex-wrap gap-2 pt-2 border-top">
+                        ${currentSheet === 'Ekskul' ? `<button type="button" class="btn btn-info btn-sm fw-semibold" onclick="Swal.close();showTemplateNilaiEkskulModal();"><i class="fas fa-users me-1"></i>Template dari Data Siswa Ekskul</button>` : ''}
+                        <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="downloadGenericTemplate('xlsx')">
+                            <i class="fas fa-file-excel me-1"></i>Download Template Excel (.xlsx)
+                        </button>
+                        <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="downloadGenericTemplate('csv')">
+                            <i class="fas fa-file-csv me-1"></i>Download Template CSV (.csv)
+                        </button>
+                    </div>
+                    <div class="fs-10 text-muted mt-2">*File Template Excel sudah dilengkapi format <b>Teks (@)</b>, sheet <b>Petunjuk</b>${isLinked ? ', dan sheet <b>Referensi Siswa</b>' : ''}${currentSheet === 'Pelanggaran' ? ' + <b>Referensi Kode</b>' : ''}.</div>
+                </div>`,
+                showConfirmButton: true,
+                confirmButtonText: 'Tutup'
+            });
+        }
+
+        async function downloadGenericTemplate(fmt) {
+            const spec = IMPORT_SPECS[currentSheet] || { requiredHeaders: [], templateCols: [], autoCols: [], uniqueDesc: '-', guideNotes: [] };
+            if (!isPreview && ((STUDENT_LINKED_SHEETS.includes(currentSheet) && referenceDataSiswa.length === 0) || (currentSheet === 'Pelanggaran' && referenceDataKodePelanggaran.length === 0))) {
+                startLoading('Menyiapkan data referensi...');
+                await loadReferences();
+                endLoading();
+            }
+
+            const cols = getTemplateColsForSheet(currentSheet);
+            const sampleRow = buildSampleRowForSheet(currentSheet, cols);
+            const dateStr = getLocalYYYYMMDD();
+
+            if (fmt === 'csv') {
+                const csv = cols.join(',') + '\n' + cols.map(c => `"${String(sampleRow[c] === undefined || sampleRow[c] === null ? '' : sampleRow[c]).replace(/"/g, '""')}"`).join(',');
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+                a.download = `Template_Import_${currentSheet}_${dateStr}.csv`;
+                a.click();
+                showToast('success', `Template CSV ${currentSheet} berhasil diunduh!`);
+            } else {
+                const ws = XLSX.utils.json_to_sheet([sampleRow], { header: cols });
+                const textCols = cols.filter(c => TEXT_ID_COLS.includes(c) || DATE_COLS.includes(c) || c === 'kelas' || c === 'ekskul');
+                forceSheetTextColumns(ws, cols, textCols);
+                ws['!cols'] = cols.map(c => ({
+                    wch: (c === 'nama' || c === 'deskripsi' || c === 'deskripsi_program' || c === 'jenis_pelanggaran' || c === 'alamat_domisili' || c === 'event' || c === 'link_sertifikat') ? 26
+                        : (c === 'nik' || c === 'nisn' || c === 'no_kip' || c === 'no_hp' || c === 'no_hp_ortu' || c === 'kode_pelanggaran') ? 20
+                        : 15
+                }));
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, 'Data Import');
+                appendWorkbookGuideAndRefs(wb, currentSheet, spec);
+                XLSX.writeFile(wb, `Template_Import_${currentSheet}_${dateStr}.xlsx`);
+                showToast('success', `Template Excel ${currentSheet} berhasil diunduh!`);
             }
         }
 
@@ -4894,42 +5329,133 @@
             if (['nis_siswa','no_induk','nomor_induk'].includes(s)) return 'nis';
             if (['kelas_siswa','rombel','kls'].includes(s)) return 'kelas';
             if (['nama_siswa','nama_lengkap'].includes(s)) return 'nama';
-            if (['jenis_kelamin','l/p'].includes(s)) return 'jk';
+            if (['jenis_kelamin','kelamin','l/p'].includes(s)) return 'jk';
+            if (['nomor_hp','no_wa','hp','telepon','no_hp_siswa'].includes(s)) return 'no_hp';
             if (['tgl','tanggal_pelanggaran'].includes(s)) return 'tanggal';
             if (['kode','kode_tata_tertib'].includes(s)) return 'kode_pelanggaran';
+            if (['jenis_pelanggaran'].includes(s) && currentSheet === 'Pelanggaran') return 'pelanggaran';
             if (['nama_ekskul','ekstrakurikuler','nama_ekstrakurikuler'].includes(s)) return 'ekskul';
+            if (['no_kip/pip','no_kip_pip','kip','pip','nomor_kip'].includes(s)) return 'no_kip';
+            if (s === 'status_orang_tua') return 'status_ortu';
+            if (s === 'status_pengajuan') return 'status_acc';
+            if (['link_bukti','link_bukti_sertifikat'].includes(s)) return 'link_sertifikat';
             return s;
         }
 
-        function normalizeImportDate(v) {
-            if (v instanceof Date && !isNaN(v.getTime())) return getLocalYYYYMMDD(v);
-            if (typeof v === 'number' && v > 20000 && v < 90000) {
-                const dt = new Date(Math.floor(v - 25569) * 86400 * 1000);
-                if (!isNaN(dt.getTime())) return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth()+1).padStart(2,'0')}-${String(dt.getUTCDate()).padStart(2,'0')}`;
+        // Pembaca Excel presisi per-sel: menjaga angka nol di depan, mendeteksi notasi ilmiah E+15, dan bebas ambiguitas tanggal MM/DD vs DD/MM
+        function readExcelWorksheetRows(ws) {
+            if (!ws || !ws['!ref']) return { headers: [], rows: [] };
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            const headers = [];
+            for (let c = range.s.c; c <= range.e.c; c++) {
+                const hCell = ws[XLSX.utils.encode_cell({ r: range.s.r, c })];
+                headers.push(hCell ? normalizeImportHeader(hCell.v) : '');
             }
-            const p = parseStatDate(String(v || ''));
-            return p ? p.ymd : String(v || '').trim();
+
+            const rows = [];
+            for (let r = range.s.r + 1; r <= range.e.r; r++) {
+                const obj = { _rowNum: r + 1 };
+                let hasValue = false;
+                for (let c = range.s.c; c <= range.e.c; c++) {
+                    const key = headers[c - range.s.c];
+                    if (!key) continue;
+                    const cell = ws[XLSX.utils.encode_cell({ r, c })];
+                    let val = '';
+                    if (cell && cell.v !== undefined && cell.v !== null) {
+                        if (cell.t === 'd' && cell.v instanceof Date && !isNaN(cell.v.getTime())) {
+                            val = getLocalYYYYMMDD(cell.v);
+                        } else if (cell.t === 's') {
+                            val = String(cell.v).trim();
+                        } else if (cell.t === 'n') {
+                            if (DATE_COLS.includes(key) || (cell.z && XLSX.SSF && XLSX.SSF.is_date(cell.z))) {
+                                const pd = XLSX.SSF.parse_date_code(cell.v);
+                                if (pd && pd.y && pd.m && pd.d) {
+                                    val = `${pd.y}-${String(pd.m).padStart(2,'0')}-${String(pd.d).padStart(2,'0')}`;
+                                } else {
+                                    val = String(cell.w || cell.v).trim();
+                                }
+                            } else if (cell.w && isScientificNotation(cell.w)) {
+                                val = String(cell.w).trim(); // Biarkan validator menolak notasi ilmiah Excel
+                            } else if (TEXT_ID_COLS.includes(key)) {
+                                if (Math.abs(cell.v) > 9007199254740991) {
+                                    val = String(cell.w || cell.v).trim() + ' (TERPOTONG)';
+                                } else if (cell.w && /^[0-9]+$/.test(String(cell.w).trim())) {
+                                    val = String(cell.w).trim();
+                                } else {
+                                    val = String(Math.round(cell.v));
+                                }
+                            } else {
+                                val = String(cell.v).trim();
+                            }
+                        } else if (cell.t === 'b') {
+                            val = cell.v ? 'TRUE' : 'FALSE';
+                        } else {
+                            val = String(cell.v).trim();
+                        }
+                    }
+                    if (val !== '') hasValue = true;
+                    obj[key] = val;
+                }
+                if (hasValue) rows.push(obj);
+            }
+            return { headers: headers.filter(Boolean), rows };
         }
 
-        function parseCSVLines(text) {
-            const lines = text.split(/\r?\n/);
-            if (lines.length < 2) return [];
-            const delim = (lines[0].split(';').length > lines[0].split(',').length) ? ';' : ',';
-            const headers = lines[0].split(delim).map(normalizeImportHeader);
-            const out = [];
-            for (let i = 1; i < lines.length; i++) {
-                if (!lines[i].trim()) continue;
-                let inQ = false, cur = '', ci = 0;
-                const obj = { _rowNum: i + 1 };
-                for (const ch of lines[i]) {
-                    if (ch === '"') inQ = !inQ;
-                    else if (ch === delim && !inQ) { if (headers[ci]) obj[headers[ci]] = cur.trim().replace(/^"|"$/g, ''); cur = ''; ci++; }
-                    else cur += ch;
+        // Parser CSV RFC-4180 lengkap (mendukung tanda kutip ganda "", delimiter , ; atau TAB, dan BOM UTF-8)
+        function parseCSVWithHeaders(text) {
+            const cleanText = String(text || '').replace(/^\uFEFF/, '');
+            const allRecords = [];
+            const firstLine = (cleanText.split(/\r?\n/)[0] || '');
+            const cntSemi = (firstLine.match(/;/g) || []).length;
+            const cntComma = (firstLine.match(/,/g) || []).length;
+            const cntTab = (firstLine.match(/\t/g) || []).length;
+            const delim = (cntTab > cntSemi && cntTab > cntComma) ? '\t' : (cntSemi > cntComma ? ';' : ',');
+
+            let curRow = [];
+            let curVal = '';
+            let inQuotes = false;
+            let rowStartLine = 1;
+            let lineNo = 1;
+
+            for (let i = 0; i < cleanText.length; i++) {
+                const ch = cleanText[i];
+                const next = cleanText[i + 1];
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') { curVal += '"'; i++; }
+                    else if (ch === '"') { inQuotes = false; }
+                    else { if (ch === '\n') lineNo++; curVal += ch; }
+                } else {
+                    if (ch === '"') { inQuotes = true; }
+                    else if (ch === delim) { curRow.push(curVal.trim()); curVal = ''; }
+                    else if (ch === '\r' && next === '\n') {
+                        curRow.push(curVal.trim());
+                        allRecords.push({ line: rowStartLine, cells: curRow });
+                        curRow = []; curVal = ''; i++; lineNo++; rowStartLine = lineNo;
+                    } else if (ch === '\n' || ch === '\r') {
+                        curRow.push(curVal.trim());
+                        allRecords.push({ line: rowStartLine, cells: curRow });
+                        curRow = []; curVal = ''; lineNo++; rowStartLine = lineNo;
+                    } else { curVal += ch; }
                 }
-                if (headers[ci]) obj[headers[ci]] = cur.trim().replace(/^"|"$/g, '');
-                out.push(obj);
             }
-            return out;
+            if (curVal !== '' || curRow.length > 0) {
+                curRow.push(curVal.trim());
+                allRecords.push({ line: rowStartLine, cells: curRow });
+            }
+
+            if (allRecords.length === 0) return { headers: [], rows: [] };
+            const headers = allRecords[0].cells.map(normalizeImportHeader);
+            const rows = [];
+            for (let r = 1; r < allRecords.length; r++) {
+                const rec = allRecords[r];
+                if (!rec.cells.some(v => String(v || '').trim() !== '')) continue;
+                const obj = { _rowNum: rec.line };
+                headers.forEach((h, idx) => {
+                    if (h) obj[h] = rec.cells[idx] !== undefined ? rec.cells[idx] : '';
+                });
+                rows.push(obj);
+            }
+            return { headers: headers.filter(Boolean), rows };
         }
 
         function handleFileImport(event) {
@@ -4942,27 +5468,22 @@
                 return;
             }
             const isExcel = /\.(xlsx|xls)$/i.test(file.name);
-            startLoading('Membaca & memvalidasi file...');
+            startLoading('Membaca & memvalidasi seluruh baris...');
             const reader = new FileReader();
             reader.onload = async e => {
                 try {
-                    let rows = [];
+                    let parsed = { headers: [], rows: [] };
                     if (isExcel) {
-                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
+                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: false });
                         const ws = wb.Sheets[wb.SheetNames[0]];
-                        const offset = ws['!ref'] ? (XLSX.utils.decode_range(ws['!ref']).s.r + 2) : 2;
-                        rows = XLSX.utils.sheet_to_json(ws, { defval: '', blankrows: true }).map((r, i) => {
-                            const o = { _rowNum: i + offset };
-                            Object.keys(r).forEach(k => { o[normalizeImportHeader(k)] = r[k]; });
-                            return o;
-                        });
+                        parsed = readExcelWorksheetRows(ws);
                     } else {
-                        rows = parseCSVLines(e.target.result);
+                        parsed = parseCSVWithHeaders(e.target.result);
                     }
-                    await processBulkImportAllOrNothing(rows);
+                    await processBulkImportAllOrNothing(parsed.headers, parsed.rows);
                 } catch (err) {
                     endLoading();
-                    Swal.fire('Gagal Import', err.message, 'error');
+                    Swal.fire('Gagal Membaca File', err.message, 'error');
                 } finally {
                     event.target.value = '';
                 }
@@ -4971,148 +5492,554 @@
             else reader.readAsText(file, 'UTF-8');
         }
 
-        async function processBulkImportAllOrNothing(rawRows) {
-            const cleaned = rawRows.map((r, i) => {
-                const o = { _rowNum: r._rowNum || (i + 2) };
-                Object.keys(r).forEach(k => {
-                    if (k === '_rowNum') return;
-                    const v = r[k];
-                    o[k] = ['tanggal','tanggal_mulai','tanggal_selesai'].includes(k) ? normalizeImportDate(v) : String(v === null || v === undefined ? '' : v).trim();
-                });
-                return o;
-            }).filter(r => Object.keys(r).some(k => k !== '_rowNum' && String(r[k] || '').trim() !== ''));
+        function showImportAbortModal(totalRows, validCount, errors, summaryMsg) {
+            lastImportMismatchErrors = errors;
+            lastImportSheetName = currentSheet;
+            const trs = errors.slice(0, 120).map(e => `
+                <tr>
+                    <td class="text-center fw-semibold">${escapeHtml(e.rowNumber)}</td>
+                    <td class="text-center">${escapeHtml(e.nis || '-')}</td>
+                    <td class="text-center text-danger fw-semibold">${escapeHtml(e.kelasFile || '-')}</td>
+                    <td class="text-center text-success fw-semibold">${escapeHtml(e.kelasMaster || '-')}</td>
+                    <td><span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">${escapeHtml(e.issueType || 'Tidak Valid')}</span></td>
+                    <td>${escapeHtml(e.message)}</td>
+                </tr>`).join('');
+            const truncNote = errors.length > 120
+                ? `<div class="fs-10 text-muted mt-1">*Menampilkan 120 dari total ${errors.length} kesalahan. Unduh Excel untuk melihat seluruhnya.</div>`
+                : '';
 
-            if (cleaned.length === 0) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Import Gagal: Seluruh Data Ditolak',
+                width: '840px',
+                html: `<div class="text-start fs-12">
+                    <div class="d-flex flex-wrap gap-2 mb-2">
+                        <span class="badge bg-secondary px-2 py-1"><i class="fas fa-ban me-1"></i>0 / ${totalRows} Diimport</span>
+                        <span class="badge bg-info px-2 py-1"><i class="fas fa-pause-circle me-1"></i>${validCount} Valid (Ditahan)</span>
+                        <span class="badge bg-danger px-2 py-1"><i class="fas fa-times-circle me-1"></i>${errors.length} Tidak Sesuai</span>
+                    </div>
+                    <div class="alert alert-danger py-2 px-3 fs-11 mb-2">
+                        <i class="fas fa-shield-alt me-1"></i><b>Aturan All-or-Nothing aktif:</b> ${escapeHtml(summaryMsg || 'Karena masih ditemukan minimal 1 baris yang tidak sesuai, TIDAK ADA satu pun data yang disimpan ke database.')}
+                    </div>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <button type="button" class="btn btn-sm btn-outline-success bg-white" onclick="downloadGenericTemplate('xlsx')"><i class="fas fa-file-excel me-1"></i>Download Template Excel</button>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="downloadMismatchExcel()"><i class="fas fa-download me-1"></i>Download Daftar Tidak Sesuai (.xlsx)</button>
+                    </div>
+                    <div class="border rounded" style="max-height:240px;overflow:auto;">
+                        <table class="table table-sm table-bordered mb-0 fs-11 align-middle">
+                            <thead class="table-light sticky-top">
+                                <tr>
+                                    <th class="text-center" style="width:52px;">Baris</th>
+                                    <th class="text-center" style="width:92px;">NIS</th>
+                                    <th class="text-center" style="width:86px;">Kelas File</th>
+                                    <th class="text-center" style="width:94px;">Kelas Siswa</th>
+                                    <th style="width:138px;">Jenis Masalah</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody>${trs}</tbody>
+                        </table>
+                    </div>
+                    ${truncNote}
+                </div>`,
+                confirmButtonText: 'Mengerti'
+            });
+        }
+
+        async function processBulkImportAllOrNothing(fileHeaders, rawRows) {
+            const spec = IMPORT_SPECS[currentSheet] || { requiredHeaders: [], uniqueDesc: '-' };
+            const isLinked = STUDENT_LINKED_SHEETS.includes(currentSheet);
+
+            // 1. Pastikan ada baris data
+            if (!rawRows || rawRows.length === 0) {
                 endLoading();
-                Swal.fire('Kosong', 'Tidak ditemukan baris data valid di file.', 'warning');
+                Swal.fire('Kosong', 'Tidak ditemukan baris data valid di dalam file.', 'warning');
                 return;
             }
 
-            const isLinked = STUDENT_LINKED_SHEETS.includes(currentSheet);
-            const siswaList = isLinked ? (isPreview ? mockDB.Siswa : await sbFetchAllRows('Siswa')) : [];
+            // 2. Validasi HEADER WAJIB terlebih dahulu (termasuk NIS & Kelas pada semua sheet terkait siswa)
+            const headerSet = new Set((fileHeaders || []).map(h => String(h || '').trim()));
+            const missingHeaders = (spec.requiredHeaders || []).filter(h => !headerSet.has(h));
+            if (missingHeaders.length > 0) {
+                endLoading();
+                showImportAbortModal(
+                    rawRows.length,
+                    0,
+                    [{
+                        rowNumber: 1,
+                        nis: '-',
+                        kelasFile: '-',
+                        kelasMaster: '-',
+                        namaMaster: '-',
+                        issueType: 'Header Wajib Kurang',
+                        message: `Kolom wajib berikut tidak ditemukan di Baris 1 file: ${missingHeaders.join(', ')}. Silakan unduh template dari tombol "Format & Template".`
+                    }],
+                    `Header file tidak lengkap (kurang kolom: ${missingHeaders.join(', ')}). Seluruh ${rawRows.length} baris dibatalkan.`
+                );
+                return;
+            }
+
+            // 3. Ambil snapshot terbaru dari Database (SELURUH tabel, bukan appData yang terfilter role!)
+            const existingTableRows = isPreview ? [...(mockDB[currentSheet] || [])] : await sbFetchAllRows(currentSheet);
+            const siswaList = isLinked
+                ? (isPreview ? [...(mockDB.Siswa || [])] : await sbFetchAllRows('Siswa'))
+                : (currentSheet === 'Siswa' ? existingTableRows : []);
+            const kodeList = currentSheet === 'Pelanggaran'
+                ? (isPreview ? [...(mockDB.KodePelanggaran || [])] : await sbFetchAllRows('KodePelanggaran'))
+                : [];
+
+            if (isLinked && siswaList.length === 0) {
+                endLoading();
+                Swal.fire('Data Siswa Kosong', 'Isi atau import Data Siswa terlebih dahulu agar validasi NIS dan Kelas dapat berjalan.', 'error');
+                return;
+            }
+            if (currentSheet === 'Pelanggaran' && kodeList.length === 0) {
+                endLoading();
+                Swal.fire('Kode Pelanggaran Kosong', 'Isi atau import Master Kode Pelanggaran terlebih dahulu sebelum mengimport Pelanggaran.', 'error');
+                return;
+            }
+
             const siswaMap = new Map(siswaList.map(s => [cleanNis(s.nis), s]));
-            const kodeMap = new Map((currentSheet === 'Pelanggaran' ? (isPreview ? mockDB.KodePelanggaran : await sbFetchAllRows('KodePelanggaran')) : []).map(k => [String(k.kode_pelanggaran).toLowerCase(), k]));
+            const kodeMap = new Map(kodeList.map(k => [cleanKeyStr(k.kode_pelanggaran), k]));
+            const canonicalEkskulMap = new Map();
+            appMasterEkskulList.forEach(ex => canonicalEkskulMap.set(cleanKeyStr(ex), ex));
+            if (EKSKUL_SCOPED_SHEETS.includes(currentSheet)) {
+                existingTableRows.forEach(r => {
+                    if (r.ekskul && !canonicalEkskulMap.has(cleanKeyStr(r.ekskul))) {
+                        canonicalEkskulMap.set(cleanKeyStr(r.ekskul), String(r.ekskul).trim());
+                    }
+                });
+            }
+
             const roles = normalizeRoleList(currentUser?.role);
-            const restrictEkskul = EKSKUL_SCOPED_SHEETS.includes(currentSheet) && !roles.includes('admin') && !roles.includes('staff') && !roles.includes('ketua osis') && (roles.includes('pembina ekskul') || hasKetuaEkskulRole(roles));
+            const restrictEkskul = EKSKUL_SCOPED_SHEETS.includes(currentSheet) &&
+                !roles.includes('admin') && !roles.includes('staff') && !roles.includes('ketua osis') &&
+                (roles.includes('pembina ekskul') || hasKetuaEkskulRole(roles));
             const allowedEkskul = restrictEkskul ? getUserEkskulOptions(currentUser) : [];
             const allowedEkskulKeys = allowedEkskul.map(cleanKeyStr);
 
-            if (isLinked && siswaMap.size === 0) {
-                endLoading();
-                Swal.fire('Data Siswa Kosong', 'Isi atau import Data Siswa terlebih dahulu sebelum mengimport menu ini.', 'error');
-                return;
-            }
+            // 4. Bangun peta Anti-Dobel (data existing DB + data di dalam file itu sendiri)
+            const makeUniqueKey = (sheet, row) => {
+                if (sheet === 'Users') return `u:${cleanKeyStr(row.username)}`;
+                if (sheet === 'Siswa') return `s:${cleanNis(row.nis)}`;
+                if (sheet === 'KodePelanggaran') return `kp:${cleanKeyStr(row.kode_pelanggaran)}`;
+                if (sheet === 'Proker') return `pk:${cleanKeyStr(row.ekskul)}|${cleanKeyStr(row.nama_program)}|${String(row.tanggal_mulai || '').trim()}`;
+                if (sheet === 'ProkerOsis') return `pko:${cleanKeyStr(row.nama_program)}|${String(row.tanggal_mulai || '').trim()}`;
+                if (sheet === 'Pelanggaran') return `pl:${cleanNis(row.nis)}|${String(row.tanggal || '').trim()}|${cleanKeyStr(row.kode_pelanggaran)}`;
+                if (sheet === 'Prestasi') return `pr:${cleanNis(row.nis)}|${String(row.tanggal || '').trim()}|${cleanKeyStr(row.event)}`;
+                if (sheet === 'SiswaEkskul') return `se:${cleanKeyStr(row.ekskul)}|${cleanNis(row.nis)}`;
+                if (sheet === 'Ekskul') return `ek:${cleanKeyStr(row.ekskul)}|${cleanNis(row.nis)}`;
+                if (sheet === 'PengurusEkskul') return `pe:${cleanKeyStr(row.ekskul)}|${cleanNis(row.nis)}`;
+                if (sheet === 'PengurusOsis') return `po:${cleanNis(row.nis)}|${cleanKeyStr(row.jabatan)}`;
+                if (sheet === 'DataAtlet') return `da:${cleanNis(row.nis)}|${cleanKeyStr(row.cabang_olahraga)}`;
+                if (sheet === 'Mitra') return `m:${cleanNis(row.nis)}`;
+                if (sheet === 'SiswaPIP') return `pip:${cleanNis(row.nis)}`;
+                return '';
+            };
+
+            const existingKeyMap = new Map();
+            existingTableRows.forEach(r => {
+                const uk = makeUniqueKey(currentSheet, r);
+                if (uk && uk.slice(uk.indexOf(':') + 1)) existingKeyMap.set(uk, r);
+            });
+            const seenInFileMap = new Map(); // uniqueKey -> firstRowNum
 
             const errors = [];
             const validRows = [];
             let correctedNames = 0;
 
-            cleaned.forEach((row, idx) => {
-                const rowNum = row._rowNum;
-                delete row._rowNum;
+            const pushErr = (rowNumber, nis, kelasFile, kelasMaster, namaMaster, issueType, message) => {
+                errors.push({ rowNumber, nis: nis || '-', kelasFile: kelasFile || '-', kelasMaster: kelasMaster || '-', namaMaster: namaMaster || '-', issueType, message });
+            };
 
-                if (currentSheet === 'SiswaEkskul' || currentSheet === 'Ekskul') {
-                    if (!row.ekskul && allowedEkskul.length === 1) row.ekskul = allowedEkskul[0];
-                    if (!row.ekskul) {
-                        errors.push({ rowNumber: rowNum, nis: cleanNis(row.nis), kelasFile: row.kelas || '-', kelasMaster: '-', namaMaster: '-', message: 'Nama ekstrakurikuler kosong.' });
-                        return;
+            // 5. Validasi setiap baris 1 per 1 secara menyeluruh (tidak berhenti di error pertama agar user langsung dapat daftar lengkap!)
+            rawRows.forEach((rawRow, idx) => {
+                const rowNum = rawRow._rowNum || (idx + 2);
+                const row = { ...rawRow };
+                delete row._rowNum;
+                let rowHasErr = false;
+
+                // Bersihkan spasi & cek notasi ilmiah / truncation pada kolom teks ID
+                Object.keys(row).forEach(k => {
+                    row[k] = String(row[k] === undefined || row[k] === null ? '' : row[k]).replace(/^'/, '').trim();
+                    if (TEXT_ID_COLS.includes(k) && row[k] !== '') {
+                        if (isScientificNotation(row[k]) || row[k].includes('(TERPOTONG)')) {
+                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'Format Terpotong (E+)',
+                                `Kolom "${k}" terdeteksi format notasi ilmiah/terpotong Excel ("${row[k]}"). Format kolom sebagai Teks (@) atau pakai Template Excel.`);
+                            rowHasErr = true;
+                        }
                     }
-                    if (restrictEkskul && allowedEkskulKeys.length > 0 && !allowedEkskulKeys.includes(cleanKeyStr(row.ekskul))) {
-                        errors.push({ rowNumber: rowNum, nis: cleanNis(row.nis), kelasFile: row.kelas || '-', kelasMaster: '-', namaMaster: '-', message: `Ekskul "${row.ekskul}" di luar wewenang Anda (${allowedEkskul.join(', ')}).` });
-                        return;
+                });
+
+                // Validasi khusus non-student sheets
+                if (currentSheet === 'Users') {
+                    ['username', 'password', 'nama', 'role'].forEach(req => {
+                        if (!row[req]) {
+                            pushErr(rowNum, '-', '-', '-', '-', 'Kolom Wajib Kosong', `Kolom "${req}" wajib diisi.`);
+                            rowHasErr = true;
+                        }
+                    });
+                }
+
+                if (currentSheet === 'Siswa') {
+                    ['nis', 'kelas', 'nama'].forEach(req => {
+                        if (!row[req]) {
+                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'Kolom Wajib Kosong', `Kolom "${req}" wajib diisi.`);
+                            rowHasErr = true;
+                        }
+                    });
+                    if (row.nik && !row.nik.includes('(TERPOTONG)') && !isScientificNotation(row.nik) && !/^\d{16}$/.test(row.nik)) {
+                        pushErr(rowNum, row.nis, row.kelas, '-', '-', 'NIK Tidak Valid', `NIK "${row.nik}" harus tepat 16 digit angka (saat ini ${row.nik.length} karakter).`);
+                        rowHasErr = true;
+                    }
+                    if (row.jk) {
+                        const jkLow = row.jk.toLowerCase();
+                        if (jkLow === 'l' || jkLow === 'laki-laki' || jkLow === 'laki laki') row.jk = 'L';
+                        else if (jkLow === 'p' || jkLow === 'perempuan') row.jk = 'P';
+                        else {
+                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'JK Tidak Valid', `Nilai JK "${row.jk}" tidak valid (gunakan L atau P).`);
+                            rowHasErr = true;
+                        }
+                    }
+                    if (row.desil) {
+                        const normD = normalizeDesilValue(row.desil);
+                        if (!/^Desil ([1-9]|10)$/.test(normD) && normD !== 'Non-Desil') {
+                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'Desil Tidak Valid', `Nilai desil "${row.desil}" tidak valid (gunakan Desil 1 s.d. Desil 10 atau Non-Desil).`);
+                            rowHasErr = true;
+                        } else {
+                            row.desil = normD;
+                        }
+                    }
+                    if (row.status_ortu) {
+                        const okOrtu = ['Lengkap', 'Yatim', 'Piatu', 'Yatim Piatu'];
+                        const match = okOrtu.find(o => o.toLowerCase() === row.status_ortu.toLowerCase());
+                        if (!match) {
+                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'Status Ortu Salah', `Status ortu "${row.status_ortu}" tidak valid (pilih: ${okOrtu.join(', ')}).`);
+                            rowHasErr = true;
+                        } else row.status_ortu = match;
+                    }
+                    if (row.tanggal_lahir) {
+                        const p = parseStatDate(row.tanggal_lahir);
+                        if (!p) {
+                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'Tanggal Tidak Valid', `Format tanggal_lahir "${row.tanggal_lahir}" tidak valid (gunakan YYYY-MM-DD).`);
+                            rowHasErr = true;
+                        } else row.tanggal_lahir = p.ymd;
                     }
                 }
 
+                if (currentSheet === 'KodePelanggaran') {
+                    ['kode_pelanggaran', 'jenis_pelanggaran', 'poin'].forEach(req => {
+                        if (!row[req] && row[req] !== '0') {
+                            pushErr(rowNum, '-', '-', '-', '-', 'Kolom Wajib Kosong', `Kolom "${req}" wajib diisi.`);
+                            rowHasErr = true;
+                        }
+                    });
+                    if (row.poin !== '' && (isNaN(Number(row.poin)) || Number(row.poin) < 0)) {
+                        pushErr(rowNum, '-', '-', '-', '-', 'Poin Tidak Valid', `Poin "${row.poin}" harus berupa angka >= 0.`);
+                        rowHasErr = true;
+                    }
+                }
+
+                if (currentSheet === 'Proker' || currentSheet === 'ProkerOsis') {
+                    if (currentSheet === 'Proker') {
+                        if (!row.ekskul && allowedEkskul.length === 1) row.ekskul = allowedEkskul[0];
+                        if (!row.ekskul) {
+                            pushErr(rowNum, '-', '-', '-', '-', 'Ekskul Kosong', 'Kolom "ekskul" wajib diisi.');
+                            rowHasErr = true;
+                        } else if (restrictEkskul && allowedEkskulKeys.length > 0 && !allowedEkskulKeys.includes(cleanKeyStr(row.ekskul))) {
+                            pushErr(rowNum, '-', '-', '-', '-', 'Ekskul di Luar Akses', `Ekskul "${row.ekskul}" bukan wewenang Anda (${allowedEkskul.join(', ')}).`);
+                            rowHasErr = true;
+                        } else {
+                            row.ekskul = canonicalEkskulMap.get(cleanKeyStr(row.ekskul)) || row.ekskul;
+                        }
+                    }
+                    if (!row.nama_program) {
+                        pushErr(rowNum, '-', '-', '-', '-', 'Kolom Wajib Kosong', 'Kolom "nama_program" wajib diisi.');
+                        rowHasErr = true;
+                    }
+                    const pm = parseStatDate(row.tanggal_mulai);
+                    const ps = parseStatDate(row.tanggal_selesai);
+                    if (!pm) {
+                        pushErr(rowNum, '-', '-', '-', '-', 'Tanggal Tidak Valid', `tanggal_mulai "${row.tanggal_mulai || '(kosong)'}" tidak valid.`);
+                        rowHasErr = true;
+                    } else row.tanggal_mulai = pm.ymd;
+                    if (!ps) {
+                        pushErr(rowNum, '-', '-', '-', '-', 'Tanggal Tidak Valid', `tanggal_selesai "${row.tanggal_selesai || '(kosong)'}" tidak valid.`);
+                        rowHasErr = true;
+                    } else row.tanggal_selesai = ps.ymd;
+                    if (pm && ps && ps.ymd < pm.ymd) {
+                        pushErr(rowNum, '-', '-', '-', '-', 'Rentang Tanggal Salah', `tanggal_selesai (${ps.ymd}) lebih awal dari tanggal_mulai (${pm.ymd}).`);
+                        rowHasErr = true;
+                    }
+                    const okSt = ['Rencana', 'Berjalan', 'Selesai'];
+                    const mSt = okSt.find(s => s.toLowerCase() === String(row.status || '').toLowerCase());
+                    if (!mSt) {
+                        pushErr(rowNum, '-', '-', '-', '-', 'Status Tidak Valid', `Status "${row.status || '(kosong)'}" tidak valid (gunakan: Rencana, Berjalan, atau Selesai).`);
+                        rowHasErr = true;
+                    } else row.status = mSt;
+                }
+
+                // Validasi KETAT BERBASIS NIS & KELAS untuk semua 9 sheet terkait siswa
+                let refSiswa = null;
                 if (isLinked) {
                     const nis = cleanNis(row.nis);
+                    const kelasFile = String(row.kelas || '').trim();
                     if (!nis) {
-                        errors.push({ rowNumber: rowNum, nis: '-', kelasFile: row.kelas || '-', kelasMaster: '-', namaMaster: '-', message: 'NIS kosong.' });
-                        return;
-                    }
-                    const ref = siswaMap.get(nis);
-                    if (!ref) {
-                        errors.push({ rowNumber: rowNum, nis, kelasFile: row.kelas || '-', kelasMaster: '-', namaMaster: '-', message: `NIS "${nis}" tidak ditemukan di Data Siswa.` });
-                        return;
-                    }
-                    const hasKelasCol = Object.prototype.hasOwnProperty.call(row, 'kelas');
-                    if (row.kelas) {
-                        if (cleanKeyStr(row.kelas) !== cleanKeyStr(ref.kelas)) {
-                            errors.push({ rowNumber: rowNum, nis, kelasFile: row.kelas, kelasMaster: ref.kelas, namaMaster: ref.nama, message: `Kelas di file "${row.kelas}" tidak cocok dengan Data Siswa "${ref.kelas}".` });
-                            return;
+                        pushErr(rowNum, '', kelasFile, '-', '-', 'NIS Kosong', 'Kolom NIS wajib diisi agar sinkron dengan Data Siswa.');
+                        rowHasErr = true;
+                    } else if (!isScientificNotation(nis) && !nis.includes('(TERPOTONG)')) {
+                        refSiswa = siswaMap.get(nis);
+                        if (!refSiswa) {
+                            pushErr(rowNum, nis, kelasFile, '-', '-', 'NIS Tidak Ditemukan', `NIS "${nis}" tidak ada di Data Siswa.`);
+                            rowHasErr = true;
+                        } else {
+                            if (!kelasFile) {
+                                pushErr(rowNum, nis, '(kosong)', refSiswa.kelas, refSiswa.nama, 'Kelas Kosong', `Kolom Kelas wajib diisi (seharusnya "${refSiswa.kelas}").`);
+                                rowHasErr = true;
+                            } else if (cleanKeyStr(kelasFile) !== cleanKeyStr(refSiswa.kelas)) {
+                                pushErr(rowNum, nis, kelasFile, refSiswa.kelas, refSiswa.nama, 'Kelas Tidak Cocok', `NIS ${nis} (${refSiswa.nama}) terdaftar di kelas "${refSiswa.kelas}", bukan "${kelasFile}".`);
+                                rowHasErr = true;
+                            } else {
+                                if (row.nama && row.nama.toLowerCase() !== String(refSiswa.nama || '').toLowerCase()) correctedNames++;
+                                row.nis = nis;
+                                row.kelas = refSiswa.kelas;
+                                row.nama = refSiswa.nama;
+                                if (['Ekskul', 'SiswaEkskul'].includes(currentSheet)) { row.jk = refSiswa.jk || ''; row.agama = refSiswa.agama || ''; }
+                                if (['PengurusEkskul', 'PengurusOsis'].includes(currentSheet)) { row.jk = refSiswa.jk || ''; }
+                                if (['SiswaEkskul', 'PengurusEkskul', 'PengurusOsis'].includes(currentSheet) && !row.no_hp) row.no_hp = refSiswa.no_hp || '';
+                                if (currentSheet === 'Mitra') {
+                                    if (!row.nik) row.nik = refSiswa.nik || '';
+                                    if (!row.desil) row.desil = normalizeDesilValue(refSiswa.desil || '');
+                                    if (!row.status_ortu) row.status_ortu = refSiswa.status_ortu || 'Lengkap';
+                                }
+                            }
                         }
-                    } else if (hasKelasCol) {
-                        errors.push({ rowNumber: rowNum, nis, kelasFile: '(kosong)', kelasMaster: ref.kelas, namaMaster: ref.nama, message: `Kolom Kelas kosong (seharusnya "${ref.kelas}").` });
-                        return;
                     }
-                    if (row.nama && row.nama.toLowerCase() !== String(ref.nama).toLowerCase()) correctedNames++;
-                    row.nis = nis;
-                    row.kelas = ref.kelas;
-                    row.nama = ref.nama;
-                    if (['Ekskul','SiswaEkskul'].includes(currentSheet)) { row.jk = ref.jk || ''; row.agama = ref.agama || ''; }
-                    if (['PengurusEkskul','PengurusOsis'].includes(currentSheet)) row.jk = ref.jk || '';
-                    if (['SiswaEkskul','PengurusEkskul','PengurusOsis'].includes(currentSheet) && !row.no_hp) row.no_hp = ref.no_hp || '';
+
+                    // Cek pembatasan ekskul untuk sheet ekskul
+                    if (['SiswaEkskul', 'Ekskul', 'PengurusEkskul'].includes(currentSheet)) {
+                        if (!row.ekskul && allowedEkskul.length === 1) row.ekskul = allowedEkskul[0];
+                        if (!row.ekskul) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Ekskul Kosong', 'Nama ekstrakurikuler wajib diisi.');
+                            rowHasErr = true;
+                        } else if (restrictEkskul && allowedEkskulKeys.length > 0 && !allowedEkskulKeys.includes(cleanKeyStr(row.ekskul))) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Ekskul di Luar Akses', `Ekskul "${row.ekskul}" bukan wewenang Anda (${allowedEkskul.join(', ')}).`);
+                            rowHasErr = true;
+                        } else {
+                            row.ekskul = canonicalEkskulMap.get(cleanKeyStr(row.ekskul)) || row.ekskul;
+                        }
+                    }
+
+                    // Validasi spesifik per sheet terkait siswa
+                    if (currentSheet === 'Pelanggaran') {
+                        const pt = parseStatDate(row.tanggal);
+                        if (!pt) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Tanggal Tidak Valid', `Tanggal "${row.tanggal || '(kosong)'}" tidak valid (gunakan YYYY-MM-DD).`);
+                            rowHasErr = true;
+                        } else row.tanggal = pt.ymd;
+
+                        if (!row.kode_pelanggaran) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Kode Kosong', 'kode_pelanggaran wajib diisi.');
+                            rowHasErr = true;
+                        } else {
+                            const kp = kodeMap.get(cleanKeyStr(row.kode_pelanggaran));
+                            if (!kp) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Kode Tidak Ditemukan', `Kode pelanggaran "${row.kode_pelanggaran}" tidak ada di Master Kode Pelanggaran.`);
+                                rowHasErr = true;
+                            } else {
+                                row.kode_pelanggaran = kp.kode_pelanggaran;
+                                row.pelanggaran = kp.jenis_pelanggaran;
+                                row.poin = String(kp.poin || '0');
+                            }
+                        }
+                    }
+
+                    if (currentSheet === 'Prestasi') {
+                        const pt = parseStatDate(row.tanggal);
+                        if (!pt) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Tanggal Tidak Valid', `Tanggal "${row.tanggal || '(kosong)'}" tidak valid (gunakan YYYY-MM-DD).`);
+                            rowHasErr = true;
+                        } else {
+                            row.tanggal = pt.ymd;
+                            if (!row.semester) row.semester = pt.month <= 6 ? 'Genap' : 'Ganjil';
+                        }
+                        if (!row.event) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Event Kosong', 'Nama event/lomba wajib diisi.');
+                            rowHasErr = true;
+                        }
+                        if (row.semester) {
+                            if (row.semester.toLowerCase() === 'ganjil') row.semester = 'Ganjil';
+                            else if (row.semester.toLowerCase() === 'genap') row.semester = 'Genap';
+                            else {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Semester Salah', `Semester "${row.semester}" harus Ganjil atau Genap.`);
+                                rowHasErr = true;
+                            }
+                        }
+                        if (row.jenis_prestasi) {
+                            const jp = ['Akademik', 'Non-Akademik'].find(x => x.toLowerCase() === row.jenis_prestasi.toLowerCase());
+                            if (!jp) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Jenis Tidak Valid', `jenis_prestasi "${row.jenis_prestasi}" tidak valid (Akademik / Non-Akademik).`);
+                                rowHasErr = true;
+                            } else row.jenis_prestasi = jp;
+                        }
+                        if (row.tingkat) {
+                            const tk = ['Kota', 'Provinsi', 'Nasional', 'Internasional', 'Online'].find(x => x.toLowerCase() === row.tingkat.toLowerCase());
+                            if (!tk) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Tingkat Tidak Valid', `tingkat "${row.tingkat}" tidak valid.`);
+                                rowHasErr = true;
+                            } else row.tingkat = tk;
+                        }
+                        if (row.jenis_lomba) {
+                            const jl = ['Individu', 'Tim'].find(x => x.toLowerCase() === row.jenis_lomba.toLowerCase());
+                            if (!jl) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Kategori Salah', `jenis_lomba "${row.jenis_lomba}" harus Individu atau Tim.`);
+                                rowHasErr = true;
+                            } else row.jenis_lomba = jl;
+                        }
+                        if (row.juara) {
+                            const ju = ['1', '2', '3', 'Harapan 1', 'Harapan 2', 'Best'].find(x => x.toLowerCase() === row.juara.toLowerCase());
+                            if (!ju) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Juara Tidak Valid', `juara "${row.juara}" tidak valid (1, 2, 3, Harapan 1, Harapan 2, Best).`);
+                                rowHasErr = true;
+                            } else row.juara = ju;
+                        }
+                        if (row.status_acc) {
+                            const sa = ['Menunggu', 'Perlu Revisi', 'Disetujui', 'Ditolak'].find(x => x.toLowerCase() === row.status_acc.toLowerCase());
+                            if (!sa) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Status ACC Salah', `status_acc "${row.status_acc}" tidak valid.`);
+                                rowHasErr = true;
+                            } else row.status_acc = sa;
+                        } else {
+                            row.status_acc = 'Menunggu';
+                        }
+                        if (row.link_sertifikat) {
+                            const normUrl = normalizeBuktiUrl(row.link_sertifikat);
+                            if (!/^https?:\/\/\S+$/i.test(normUrl)) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Link Tidak Valid', `link_sertifikat "${row.link_sertifikat}" bukan URL http/https yang valid.`);
+                                rowHasErr = true;
+                            } else row.link_sertifikat = normUrl;
+                        }
+                        if (!row.skor && row.tingkat && row.jenis_lomba && row.juara) {
+                            row.skor = String(appPrestasiSkor[`${row.tingkat}_${row.jenis_lomba}_${row.juara.replace(/\s+/g, '_')}`] || 0);
+                        }
+                    }
+
+                    if (currentSheet === 'Ekskul' && !row.nilai) {
+                        pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Nilai Kosong', 'Kolom "nilai" wajib diisi untuk Nilai Ekstrakurikuler.');
+                        rowHasErr = true;
+                    }
+                    if ((currentSheet === 'PengurusEkskul' || currentSheet === 'PengurusOsis') && !row.jabatan) {
+                        pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Jabatan Kosong', 'Kolom "jabatan" wajib diisi.');
+                        rowHasErr = true;
+                    }
+                    if (currentSheet === 'DataAtlet' && !row.cabang_olahraga) {
+                        pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Cabor Kosong', 'Kolom "cabang_olahraga" wajib diisi.');
+                        rowHasErr = true;
+                    }
+                    if (currentSheet === 'Mitra') {
+                        if (row.nik && !row.nik.includes('(TERPOTONG)') && !isScientificNotation(row.nik) && !/^\d{16}$/.test(row.nik)) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'NIK Tidak Valid', `NIK "${row.nik}" harus 16 digit angka.`);
+                            rowHasErr = true;
+                        }
+                        if (row.desil) {
+                            const nd = normalizeDesilValue(row.desil);
+                            if (!/^Desil ([1-9]|10)$/.test(nd) && nd !== 'Non-Desil') {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Desil Tidak Valid', `Nilai desil "${row.desil}" tidak valid.`);
+                                rowHasErr = true;
+                            } else row.desil = nd;
+                        }
+                        if (row.status_ortu) {
+                            const okOrtu = ['Lengkap', 'Yatim', 'Piatu', 'Yatim Piatu'];
+                            const mO = okOrtu.find(o => o.toLowerCase() === row.status_ortu.toLowerCase());
+                            if (!mO) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Status Ortu Salah', `Status ortu "${row.status_ortu}" tidak valid.`);
+                                rowHasErr = true;
+                            } else row.status_ortu = mO;
+                        }
+                    }
+                    if (currentSheet === 'SiswaPIP') {
+                        if (!row.no_kip) {
+                            pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'No. KIP Kosong', 'Kolom "no_kip" wajib diisi.');
+                            rowHasErr = true;
+                        }
+                        if (row.status_pencairan) {
+                            const okPip = ['Belum Aktivasi', 'Sudah Aktivasi', 'Belum Cair', 'Sudah Cair', 'Dibatalkan'];
+                            const mP = okPip.find(s => s.toLowerCase() === row.status_pencairan.toLowerCase());
+                            if (!mP) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Status PIP Salah', `status_pencairan "${row.status_pencairan}" tidak valid.`);
+                                rowHasErr = true;
+                            } else row.status_pencairan = mP;
+                        } else {
+                            row.status_pencairan = 'Belum Aktivasi';
+                        }
+                    }
                 }
 
-                if (currentSheet === 'Pelanggaran' && row.kode_pelanggaran) {
-                    const kp = kodeMap.get(String(row.kode_pelanggaran).toLowerCase());
-                    if (kp) {
-                        row.kode_pelanggaran = kp.kode_pelanggaran;
-                        if (!row.pelanggaran) row.pelanggaran = kp.jenis_pelanggaran;
-                        if (!row.poin) row.poin = String(kp.poin || '0');
+                // 6. Cek DATA DOBEL (di dalam file upload & terhadap database existing)
+                if (!rowHasErr) {
+                    const uk = makeUniqueKey(currentSheet, row);
+                    if (uk && uk.slice(uk.indexOf(':') + 1)) {
+                        if (seenInFileMap.has(uk)) {
+                            pushErr(rowNum, row.nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Data Dobel (File)',
+                                `Data duplikat di dalam file dengan baris ${seenInFileMap.get(uk)} (aturan: ${spec.uniqueDesc}).`);
+                            rowHasErr = true;
+                        } else if (existingKeyMap.has(uk)) {
+                            pushErr(rowNum, row.nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Data Dobel (Database)',
+                                `Data sudah ada di database (aturan: ${spec.uniqueDesc}).`);
+                            rowHasErr = true;
+                        } else {
+                            seenInFileMap.set(uk, rowNum);
+                        }
                     }
                 }
-                if (row.desil !== undefined) row.desil = normalizeDesilValue(row.desil);
-                if (currentSheet === 'Prestasi' && !row.status_acc) row.status_acc = 'Menunggu';
-                row.id = Date.now().toString() + '_' + idx + '_' + Math.floor(Math.random() * 999);
-                validRows.push(row);
+
+                if (!rowHasErr) {
+                    row.id = Date.now().toString() + '_' + idx + '_' + Math.floor(Math.random() * 999);
+                    validRows.push(row);
+                }
             });
 
-            // ALL-OR-NOTHING: tolak SELURUH data bila ada >= 1 ketidakcocokan
+            // 7. ALL-OR-NOTHING GATE: Jika ada >= 1 error dari N baris, GAGALKAN SELURUH IMPORT!
             if (errors.length > 0) {
-                lastImportMismatchErrors = errors;
-                lastImportSheetName = currentSheet;
                 endLoading();
-                const trs = errors.slice(0, 80).map(e => `<tr><td class="text-center">${e.rowNumber}</td><td class="text-center">${escapeHtml(e.nis)}</td><td class="text-center text-danger fw-semibold">${escapeHtml(e.kelasFile)}</td><td class="text-center text-success fw-semibold">${escapeHtml(e.kelasMaster)}</td><td>${escapeHtml(e.message)}</td></tr>`).join('');
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Import Dibatalkan: Semua Data Ditolak',
-                    width: '740px',
-                    html: `<div class="text-start fs-12">
-                        <div class="d-flex flex-wrap gap-2 mb-2">
-                            <span class="badge bg-secondary">0 / ${cleaned.length} Diimport</span>
-                            <span class="badge bg-info">${validRows.length} Valid (Ditahan)</span>
-                            <span class="badge bg-danger">${errors.length} Tidak Cocok</span>
-                        </div>
-                        <div class="alert alert-danger py-2 fs-11 mb-2"><i class="fas fa-shield-alt me-1"></i>Karena masih ada baris NIS / Kelas / Ekskul yang tidak cocok, <b>tidak ada data yang disimpan</b>. Perbaiki dulu baris di bawah lalu upload ulang.</div>
-                        <div class="text-end mb-2"><button type="button" class="btn btn-sm btn-danger" onclick="downloadMismatchExcel()"><i class="fas fa-file-excel me-1"></i>Download Daftar Tidak Cocok (.xlsx)</button></div>
-                        <div class="border rounded" style="max-height:220px;overflow:auto;">
-                            <table class="table table-sm table-bordered mb-0 fs-11"><thead class="table-light"><tr><th class="text-center">Baris</th><th class="text-center">NIS</th><th class="text-center">Kelas File</th><th class="text-center">Kelas Siswa</th><th>Keterangan</th></tr></thead><tbody>${trs}</tbody></table>
-                        </div>
-                    </div>`,
-                    confirmButtonText: 'Mengerti'
-                });
+                showImportAbortModal(
+                    rawRows.length,
+                    validRows.length,
+                    errors,
+                    `Ditemukan ${errors.length} kesalahan pada file berisi ${rawRows.length} baris. Sesuai aturan All-or-Nothing, SELURUH ${rawRows.length} baris gagal diimport (0 masuk) agar tidak ada data masuk sebagian.`
+                );
                 return;
             }
 
+            // 8. Semua baris 100% VALID -> Simpan serentak ke database!
             try {
                 if (isPreview) {
                     mockDB[currentSheet] = (mockDB[currentSheet] || []).concat(validRows);
-                    if (['Ekskul','SiswaEkskul'].includes(currentSheet)) mockDB[currentSheet] = groupRowsByEkskul(mockDB[currentSheet]);
+                    if (['Ekskul', 'SiswaEkskul'].includes(currentSheet)) {
+                        mockDB[currentSheet] = groupRowsByEkskul(mockDB[currentSheet]);
+                    }
                 } else {
                     await sbBulkInsert(currentSheet, validRows);
                 }
+
+                let mitraSynced = 0;
                 if (currentSheet === 'Siswa') {
-                    await loadReferences();
                     const desils = validRows.filter(r => isDesilMitra(r.desil));
-                    for (const s of desils) await syncSingleSiswaMitra(s, s.nis, s.desil);
+                    mitraSynced = desils.length;
+                    await syncBulkSiswaMitra(desils);
+                    await loadReferences();
                 } else if (['KodePelanggaran', 'Prestasi'].includes(currentSheet)) {
                     await loadReferences();
                 }
-                if (currentSheet === 'Prestasi' || currentSheet === 'Pelanggaran') statRawLoadedMap[currentSheet] = false;
+                if (currentSheet === 'Prestasi' || currentSheet === 'Pelanggaran') {
+                    statRawLoadedMap[currentSheet] = false;
+                }
+
                 endLoading();
-                let notes = [`<b>${validRows.length} data</b> berhasil diimport & disinkronkan.`];
-                if (correctedNames > 0) notes.push(`${correctedNames} nama dikoreksi otomatis sesuai Data Siswa.`);
-                Swal.fire({ icon: 'success', title: 'Import Berhasil!', html: notes.join('<br>') });
+                const notes = [`<b>${validRows.length} dari ${rawRows.length} baris</b> lolos validasi penuh &amp; berhasil diimport!`];
+                if (correctedNames > 0) notes.push(`<i class="fas fa-check text-success me-1"></i>${correctedNames} nama dikoreksi otomatis agar sama persis dengan Data Siswa.`);
+                if (mitraSynced > 0) notes.push(`<i class="fas fa-sync-alt text-primary me-1"></i>${mitraSynced} siswa Desil 1–5 otomatis disinkronkan ke Siswa Mitra.`);
+                Swal.fire({ icon: 'success', title: 'Import 100% Berhasil!', html: notes.join('<br>') });
                 loadData();
             } catch (err) {
                 endLoading();
@@ -5121,15 +6048,22 @@
         }
 
         function downloadMismatchExcel() {
-            const cols = ['Baris','NIS','Kelas File','Kelas Data Siswa','Nama Data Siswa','Keterangan'];
+            const cols = ['Baris', 'NIS', 'Kelas File', 'Kelas Data Siswa', 'Nama Data Siswa', 'Jenis Masalah', 'Keterangan'];
             const data = (lastImportMismatchErrors || []).map(e => ({
-                'Baris': e.rowNumber, 'NIS': e.nis, 'Kelas File': e.kelasFile,
-                'Kelas Data Siswa': e.kelasMaster, 'Nama Data Siswa': e.namaMaster, 'Keterangan': e.message
+                'Baris': String(e.rowNumber || '-'),
+                'NIS': cleanNis(e.nis || '-'),
+                'Kelas File': String(e.kelasFile || '-'),
+                'Kelas Data Siswa': String(e.kelasMaster || '-'),
+                'Nama Data Siswa': String(e.namaMaster || '-'),
+                'Jenis Masalah': String(e.issueType || 'Tidak Valid'),
+                'Keterangan': String(e.message || '-')
             }));
             const ws = XLSX.utils.json_to_sheet(data, { header: cols });
+            forceSheetTextColumns(ws, cols, ['Baris', 'NIS', 'Kelas File', 'Kelas Data Siswa']);
+            ws['!cols'] = [{ wch: 8 }, { wch: 15 }, { wch: 13 }, { wch: 16 }, { wch: 24 }, { wch: 22 }, { wch: 52 }];
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Tidak Cocok');
-            XLSX.writeFile(wb, `Laporan_Tidak_Cocok_${lastImportSheetName || currentSheet}.xlsx`);
+            XLSX.utils.book_append_sheet(wb, ws, 'Data Tidak Sesuai');
+            XLSX.writeFile(wb, `Laporan_Tidak_Sesuai_${lastImportSheetName || currentSheet}_${getLocalYYYYMMDD()}.xlsx`);
         }
 
         /* =====================================================================
@@ -5167,6 +6101,9 @@
                 return o;
             });
             const ws = XLSX.utils.json_to_sheet(out);
+            const headers = Object.keys(out[0] || {});
+            const textLabelCols = headers.filter(h => /^(nis|nisn|nik|no\.?\s*hp|no\.?\s*kip)/i.test(h));
+            forceSheetTextColumns(ws, headers, textLabelCols);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, currentSheet);
             XLSX.writeFile(wb, `Data_${currentSheet}_${getLocalYYYYMMDD()}.xlsx`);
@@ -5240,8 +6177,64 @@
             a.click();
         }
 
+        async function callOptionalGasDocsWebhook(action, payload) {
+            if (!appGasDocsUrl || !appGasDocsUrl.startsWith('http')) {
+                Swal.fire('Webhook Belum Diisi', 'Atur URL Webhook GAS Docs di menu Pengaturan terlebih dahulu.', 'info');
+                return;
+            }
+            startLoading('Membuat dokumen Google Docs...');
+            try {
+                const resp = await fetch(appGasDocsUrl.trim(), {
+                    method: 'POST',
+                    mode: 'cors',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action, payload })
+                });
+                const res = await resp.json();
+                endLoading();
+                if (res && res.success && res.url) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Google Docs Selesai Dibuat!',
+                        showCancelButton: true,
+                        confirmButtonText: 'Buka Google Docs',
+                        cancelButtonText: 'Tutup'
+                    }).then(r => { if (r.isConfirmed) window.open(res.url, '_blank'); });
+                } else {
+                    Swal.fire('Gagal', res?.message || 'Gagal membuat Google Docs.', 'error');
+                }
+            } catch (err) {
+                endLoading();
+                Swal.fire('Error Webhook', err.message, 'error');
+            }
+        }
+
+        function exportPelanggaranWebhookDocs() {
+            const schema = window.currentDynamicSchema;
+            const visible = schema.fields.filter(f => !(f.name === 'kode_pelanggaran' && !showKodePelanggaranColumn));
+            const tableHeaders = ['No', ...visible.map(f => f.label), 'Sisa Poin'];
+            const tableRows = filteredData.map((r, i) => {
+                const tot = appData.filter(d => cleanNis(d.nis) === cleanNis(r.nis)).reduce((s, d) => s + (parseInt(d.poin, 10) || 0), 0);
+                const red = (referenceDataPrestasi || []).filter(d => cleanNis(d.nis) === cleanNis(r.nis) && d.status_acc === 'Disetujui').reduce((s, d) => s + (parseInt(d.skor, 10) || 0), 0);
+                const sisa = tot > appBatasPoin ? Math.max(appBatasPoin, tot - red) : tot;
+                return [String(i + 1), ...visible.map(f => String(r[f.name] || '-')), String(sisa)];
+            });
+            callOptionalGasDocsWebhook('generateDokumenPelanggaran', {
+                title: `Laporan ${schema.title}`,
+                tanggalCetak: getTodayIndo(),
+                filterInfo: '',
+                tableHeaders,
+                tableRows,
+                ttd: { jabatan: appTtdJabatan, nama: appTtdNama, nip: appTtdNip }
+            });
+        }
+
         function showPelanggaranDocExportModal() {
             if (!filteredData.length) { Swal.fire('Info', 'Tidak ada data pelanggaran.', 'warning'); return; }
+            const gdocsBtn = appGasDocsUrl && appGasDocsUrl.startsWith('http')
+                ? `<button class="btn btn-outline-primary" onclick="Swal.close();exportPelanggaranWebhookDocs();"><i class="fab fa-google-drive me-2"></i>Buat Google Docs (Webhook)</button>`
+                : '';
             Swal.fire({
                 title: 'Export Dokumen Pelanggaran (+ TTD)',
                 html: `<div class="d-grid gap-2 text-start fs-12">
@@ -5249,6 +6242,7 @@
                     <button class="btn btn-primary" onclick="Swal.close();printDataHTML();"><i class="fas fa-print me-2"></i>Cetak Langsung (Print)</button>
                     <button class="btn btn-danger" onclick="Swal.close();downloadPDF();"><i class="fas fa-file-pdf me-2"></i>Download PDF (F4)</button>
                     <button class="btn btn-info" onclick="Swal.close();downloadWordDoc(buildReportTableHTML(true),'Laporan_Pelanggaran_${getLocalYYYYMMDD()}.doc');"><i class="fas fa-file-word me-2"></i>Download Word (.doc)</button>
+                    ${gdocsBtn}
                 </div>`,
                 showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Tutup'
             });
@@ -5323,6 +6317,13 @@
             </div>`;
             window._lastRekomHtml = docHtml;
             window._lastRekomName = `Surat_Rekomendasi_${(students[0].nama || 'Siswa').replace(/\s+/g, '_')}`;
+            const templateId = fd.rekomType === 'rekomdalam' ? appDocRekomDalam : appDocRekomLuar;
+            window._lastRekomWebhook = (appGasDocsUrl && appGasDocsUrl.startsWith('http') && templateId)
+                ? { templateInput: templateId, formData: { ...fd, students: JSON.stringify(students), ttd_kota_tanggal: `Surabaya, ${fd.tanggal_surat}`, ttd_jabatan: appTtdJabatan, ttd_nama: appTtdNama, ttd_nip: appTtdNip } }
+                : null;
+            const gdocsBtn = window._lastRekomWebhook
+                ? `<button class="btn btn-outline-primary" onclick="Swal.close();callOptionalGasDocsWebhook('generateSuratRekomendasi', window._lastRekomWebhook);"><i class="fab fa-google-drive me-2"></i>Buat Google Docs (Template Drive)</button>`
+                : '';
 
             Swal.fire({
                 icon: 'success',
@@ -5331,6 +6332,7 @@
                     <button class="btn btn-primary" onclick="const w=window.open('','_blank');if(w){w.document.write(window._lastRekomHtml+'<script>window.onload=()=>setTimeout(()=>window.print(),300);<\\/script>');w.document.close();}"><i class="fas fa-print me-2"></i>Cetak Langsung (Print)</button>
                     <button class="btn btn-danger" onclick="html2pdf().set({margin:12,filename:window._lastRekomName+'.pdf',jsPDF:{unit:'mm',format:[215.9,330.2]}}).from(window._lastRekomHtml).save();"><i class="fas fa-file-pdf me-2"></i>Download PDF (F4)</button>
                     <button class="btn btn-info" onclick="downloadWordDoc(window._lastRekomHtml,window._lastRekomName+'.doc');"><i class="fas fa-file-word me-2"></i>Download Word (.doc)</button>
+                    ${gdocsBtn}
                 </div>`,
                 showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Tutup'
             });
@@ -5514,7 +6516,6 @@
                 options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
             });
 
-            // Kelas Top 10
             const kAgg = new Map();
             filtered.forEach(d => kAgg.set(d.kelas || 'Lain', (kAgg.get(d.kelas || 'Lain') || 0) + (metric === 'bobot' ? d._v : 1)));
             const topK = [...kAgg.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10);
@@ -5525,7 +6526,6 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
             });
 
-            // Kategori Doughnut
             const katAgg = new Map();
             filtered.forEach(d => {
                 const k = isPres ? (statPrestasiKatMode === 'jenis' ? d.jenis_prestasi : d.tingkat) : d.pelanggaran;
@@ -5542,7 +6542,6 @@
                 options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10 } } } }
             });
 
-            // Tabel Rekapitulasi
             const headers = pt === 'banding_tahun'
                 ? ['Bulan', `Jml ${yearA}`, `${wName} ${yearA}`, `Jml ${yearB}`, `${wName} ${yearB}`]
                 : ['Periode', 'Jumlah', `Total ${wName}`, `Rata-rata ${wName}`];
