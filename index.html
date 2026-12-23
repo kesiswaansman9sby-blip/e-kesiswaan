@@ -2001,10 +2001,12 @@
         };
 
         // Catatan: `BASE_COLS` sengaja dijaga persis sesuai kolom tabel PostgreSQL
-        // pada `supabase_migration.sql`. Kolom baru seperti `link_awarding` pada
-        // menu Prestasi disimpan otomatis di JSONB `custom_fields` oleh
-        // `packSupabaseRow()` dan dibuka kembali sebagai `row.link_awarding` oleh
-        // `unpackSupabaseRow()` sehingga langsung berjalan tanpa error skema SQL.
+        // pada `supabase_migration.sql`. Kolom tambahan seperti `link_awarding` pada
+        // Prestasi dan `no_hp_ayah` pada Siswa disimpan otomatis di JSONB `custom_fields`
+        // oleh `packSupabaseRow()` dan dibuka kembali oleh `unpackSupabaseRow()` sehingga
+        // langsung berjalan tanpa error skema SQL. Kolom `no_hp_ortu` tetap dipertahankan
+        // sebagai nama teknis DB agar data lama aman, sementara label UI-nya menjadi
+        // "No. HP Ibu".
         const BASE_COLS = {
             'Users': ['id', 'username', 'password', 'nama', 'role', 'jabatan', 'kelas_diampu'],
             'Siswa': ['id', 'nis', 'nisn', 'nik', 'nama', 'kelas', 'jk', 'agama', 'desil', 'tempat_lahir', 'tanggal_lahir', 'alamat_domisili', 'no_hp', 'nama_ayah', 'pekerjaan_ayah', 'penghasilan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'penghasilan_ibu', 'no_hp_ortu', 'status_ortu'],
@@ -2031,7 +2033,7 @@
 
         const EKSKUL_SCOPED_SHEETS = ['Proker', 'PengurusEkskul', 'SiswaEkskul', 'Ekskul'];
         const OSIS_SHEETS = ['PengurusOsis', 'ProkerOsis'];
-        const TEXT_ID_COLS = ['id', 'nis', 'nisn', 'nik', 'no_hp', 'no_hp_ortu', 'no_kip', 'kode_pelanggaran', 'username'];
+        const TEXT_ID_COLS = ['id', 'nis', 'nisn', 'nik', 'no_hp', 'no_hp_ayah', 'no_hp_ortu', 'no_kip', 'kode_pelanggaran', 'username'];
         const DATE_COLS = ['tanggal', 'tanggal_mulai', 'tanggal_selesai', 'tanggal_lahir'];
         const DEFAULT_EKSKUL_LIST = [
             'Basket', 'Futsal', 'Pramuka', 'PMR', 'Paskibra',
@@ -2052,12 +2054,14 @@
             },
             'Siswa': {
                 requiredHeaders: ['nis', 'kelas', 'nama'],
-                templateCols: ['nis', 'nisn', 'nik', 'nama', 'kelas', 'jk', 'agama', 'desil', 'tempat_lahir', 'tanggal_lahir', 'alamat_domisili', 'no_hp', 'nama_ayah', 'pekerjaan_ayah', 'penghasilan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'penghasilan_ibu', 'no_hp_ortu', 'status_ortu'],
+                templateCols: ['nis', 'nisn', 'nik', 'nama', 'kelas', 'jk', 'agama', 'desil', 'tempat_lahir', 'tanggal_lahir', 'alamat_domisili', 'no_hp', 'nama_ayah', 'pekerjaan_ayah', 'penghasilan_ayah', 'no_hp_ayah', 'nama_ibu', 'pekerjaan_ibu', 'penghasilan_ibu', 'no_hp_ortu', 'status_ortu'],
                 autoCols: ['Otomatis sinkron Desil 1-5 ke Siswa Mitra'],
                 uniqueDesc: 'nis unik (tidak boleh dobel di file maupun database)',
                 guideNotes: [
-                    'Format kolom nis, nisn, nik, no_hp, dan no_hp_ortu wajib Teks (@) agar tidak terpotong menjadi E+15.',
+                    'Format kolom nis, nisn, nik, no_hp, no_hp_ayah, dan no_hp_ortu (No. HP Ibu) wajib Teks (@) agar tidak terpotong menjadi E+15.',
                     'NIK yang diisi akan divalidasi harus 16 digit angka tanpa notasi ilmiah.',
+                    'Kolom no_hp_ortu mewakili "No. HP Ibu" (header "No. HP Ibu" atau "no_hp_ibu" juga dikenali otomatis saat import).',
+                    'Kolom penghasilan_ayah & penghasilan_ibu boleh diisi angka (misal: 5000000) atau format Rupiah (Rp. 5.000.000); otomatis ditampilkan sebagai "Rp. 5.000.000".',
                     'Kolom tanggal_lahir menerima format YYYY-MM-DD, DD/MM/YYYY, atau teks Indonesia (misal: 5 Januari 2010) dan otomatis ditampilkan seperti "5 Januari 2010".',
                     'Nilai Desil valid: Desil 1 s.d. Desil 10 atau Non-Desil. Siswa Desil 1-5 otomatis masuk ke Siswa Mitra.',
                     'Nilai JK valid: L atau P. Status Ortu valid: Lengkap, Yatim, Piatu, Yatim Piatu.'
@@ -2225,10 +2229,11 @@
                     { name: 'nama_ayah', label: 'Nama Ayah', type: 'text', req: false },
                     { name: 'pekerjaan_ayah', label: 'Pekerjaan Ayah', type: 'text', req: false },
                     { name: 'penghasilan_ayah', label: 'Penghasilan Ayah', type: 'text', req: false },
+                    { name: 'no_hp_ayah', label: 'No. HP Ayah', type: 'text', req: false },
                     { name: 'nama_ibu', label: 'Nama Ibu', type: 'text', req: false },
                     { name: 'pekerjaan_ibu', label: 'Pekerjaan Ibu', type: 'text', req: false },
                     { name: 'penghasilan_ibu', label: 'Penghasilan Ibu', type: 'text', req: false },
-                    { name: 'no_hp_ortu', label: 'No. HP Ortu', type: 'text', req: false },
+                    { name: 'no_hp_ortu', label: 'No. HP Ibu', type: 'text', req: false },
                     { name: 'status_ortu', label: 'Status Ortu', type: 'select', opts: ['Lengkap', 'Yatim', 'Piatu', 'Yatim Piatu'], req: false }
                 ]
             },
@@ -2512,35 +2517,35 @@
                 {
                     id: '1', nis: '1001', nisn: '0091234501', nik: '3578011205090001', nama: 'Andi Siswa', kelas: '10A', jk: 'L', agama: 'Islam', desil: 'Desil 2',
                     tempat_lahir: 'Surabaya', tanggal_lahir: '2010-01-05', alamat_domisili: 'Jl. Wijaya Kusuma No. 12, Genteng, Surabaya', no_hp: '08123456789',
-                    nama_ayah: 'Slamet Riyadi', pekerjaan_ayah: 'Karyawan Swasta', penghasilan_ayah: '2500000',
+                    nama_ayah: 'Slamet Riyadi', pekerjaan_ayah: 'Karyawan Swasta', penghasilan_ayah: '5000000', no_hp_ayah: '08129000011',
                     nama_ibu: 'Siti Aminah', pekerjaan_ibu: 'Ibu Rumah Tangga', penghasilan_ibu: '0',
                     no_hp_ortu: '08129000001', status_ortu: 'Lengkap'
                 },
                 {
                     id: '2', nis: '1002', nisn: '0081234502', nik: '3578011508080002', nama: 'Budi Siswa', kelas: '11B', jk: 'L', agama: 'Kristen', desil: 'Desil 7',
                     tempat_lahir: 'Sidoarjo', tanggal_lahir: '2009-05-04', alamat_domisili: 'Jl. Pemuda No. 45, Surabaya', no_hp: '08123456780',
-                    nama_ayah: 'Hendra Gunawan', pekerjaan_ayah: 'PNS', penghasilan_ayah: '5500000',
+                    nama_ayah: 'Hendra Gunawan', pekerjaan_ayah: 'PNS', penghasilan_ayah: '5500000', no_hp_ayah: '08129000012',
                     nama_ibu: 'Maria Lestari', pekerjaan_ibu: 'Guru', penghasilan_ibu: '4200000',
                     no_hp_ortu: '08129000002', status_ortu: 'Lengkap'
                 },
                 {
                     id: '3', nis: '1003', nisn: '0091234503', nik: '3578012003090003', nama: 'Cici Wijaya', kelas: '10A', jk: 'P', agama: 'Islam', desil: 'Desil 4',
                     tempat_lahir: 'Surabaya', tanggal_lahir: '2009-03-20', alamat_domisili: 'Jl. Walikota Mustajab No. 8, Surabaya', no_hp: '08123456781',
-                    nama_ayah: 'Agus Wijaya', pekerjaan_ayah: 'Wiraswasta', penghasilan_ayah: '3200000',
+                    nama_ayah: 'Agus Wijaya', pekerjaan_ayah: 'Wiraswasta', penghasilan_ayah: '3200000', no_hp_ayah: '08129000013',
                     nama_ibu: 'Rina Marlina', pekerjaan_ibu: 'Pedagang', penghasilan_ibu: '1500000',
                     no_hp_ortu: '08129000003', status_ortu: 'Lengkap'
                 },
                 {
                     id: '4', nis: '1004', nisn: '0081234504', nik: '3578010409080004', nama: 'Dina Putri', kelas: '11A', jk: 'P', agama: 'Islam', desil: 'Desil 3',
                     tempat_lahir: 'Gresik', tanggal_lahir: '2008-09-04', alamat_domisili: 'Jl. Ngemplak No. 21, Surabaya', no_hp: '08123456782',
-                    nama_ayah: 'Alm. Bambang', pekerjaan_ayah: '-', penghasilan_ayah: '0',
+                    nama_ayah: 'Alm. Bambang', pekerjaan_ayah: '-', penghasilan_ayah: '0', no_hp_ayah: '',
                     nama_ibu: 'Dewi Kartika', pekerjaan_ibu: 'Penjahit', penghasilan_ibu: '1800000',
                     no_hp_ortu: '08129000004', status_ortu: 'Yatim'
                 },
                 {
                     id: '5', nis: '1005', nisn: '0071234505', nik: '3578012211070005', nama: 'Eko Pratama', kelas: '12A', jk: 'L', agama: 'Hindu', desil: 'Non-Desil',
                     tempat_lahir: 'Denpasar', tanggal_lahir: '2007-11-22', alamat_domisili: 'Jl. Kusuma Bangsa No. 60, Surabaya', no_hp: '08123456783',
-                    nama_ayah: 'I Made Surya', pekerjaan_ayah: 'Arsitek', penghasilan_ayah: '8000000',
+                    nama_ayah: 'I Made Surya', pekerjaan_ayah: 'Arsitek', penghasilan_ayah: '8000000', no_hp_ayah: '08129000015',
                     nama_ibu: 'Ni Luh Sari', pekerjaan_ibu: 'Wiraswasta', penghasilan_ibu: '4500000',
                     no_hp_ortu: '08129000005', status_ortu: 'Lengkap'
                 }
@@ -2666,6 +2671,32 @@
             el.innerHTML = val
                 ? `Tampil di tabel: <b>${escapeHtml(formatTanggalIndo(val))}</b>`
                 : 'Contoh tampilan: 5 Januari 2010';
+        }
+        function formatPenghasilanRupiah(val) {
+            if (val === null || val === undefined) return '';
+            const raw = String(val).trim();
+            if (!raw || raw === '-') return raw;
+            const stripped = raw.replace(/^rp\.?\s*/i, '').trim();
+            const cleanedNumeric = stripped.replace(/[.,]00$/, '').replace(/[.\s]/g, '');
+            if (/^\d+$/.test(cleanedNumeric)) {
+                const num = parseInt(cleanedNumeric, 10);
+                if (!isNaN(num)) return 'Rp. ' + num.toLocaleString('id-ID');
+            }
+            if (!/[a-zA-Z-]/.test(stripped)) {
+                const digits = stripped.replace(/[^0-9]/g, '');
+                if (digits) {
+                    const num = parseInt(digits, 10);
+                    if (!isNaN(num)) return 'Rp. ' + num.toLocaleString('id-ID');
+                }
+            }
+            return raw;
+        }
+        function updatePenghasilanPreview(fieldName, val) {
+            const el = document.getElementById(`preview-${fieldName}`);
+            if (!el) return;
+            el.innerHTML = val && String(val).trim() !== ''
+                ? `Tampil di tabel: <b>${escapeHtml(formatPenghasilanRupiah(val))}</b>`
+                : 'Contoh tampilan: Rp. 5.000.000';
         }
         function formatJuaraDisplay(juara) {
             const j = String(juara || '').trim();
@@ -4042,10 +4073,8 @@
                             : `<span class="badge bg-light text-secondary border">${escapeHtml(norm)}</span>`;
                     } else if (f.name === 'skor' && currentSheet === 'Prestasi') {
                         content = `<span class="badge bg-success">${escapeHtml(raw || '0')}</span>`;
-                    } else if (['nominal','penghasilan_ayah','penghasilan_ibu'].includes(f.name) && raw) {
-                        const digits = raw.replace(/[^0-9]/g, '');
-                        if (digits.length >= 4) content = 'Rp ' + parseInt(digits, 10).toLocaleString('id-ID');
-                        else if (digits === '0') content = 'Rp 0';
+                    } else if (['nominal','penghasilan_ayah','penghasilan_ibu'].includes(f.name) && raw && raw !== '-') {
+                        content = escapeHtml(formatPenghasilanRupiah(raw));
                     } else if (f.type === 'textarea' || ['jenis_pelanggaran','deskripsi','deskripsi_nilai','event','alamat_domisili'].includes(f.name)) {
                         cellClass = 'wrap-cell';
                     }
@@ -4310,7 +4339,7 @@
         function getFormColClass(sheetName, field) {
             if (field.type === 'textarea' || field.type === 'role_multi' || field.type === 'diampu_multi') return 'col-12';
             if (sheetName === 'Siswa') {
-                if (['nis','nisn','nik','tempat_lahir','tanggal_lahir','no_hp','nama_ayah','pekerjaan_ayah','penghasilan_ayah','nama_ibu','pekerjaan_ibu','penghasilan_ibu'].includes(field.name)) return 'col-md-4';
+                if (['nis','nisn','nik','tempat_lahir','tanggal_lahir','no_hp'].includes(field.name)) return 'col-md-4';
                 if (['kelas','jk'].includes(field.name)) return 'col-md-3';
                 return 'col-md-6';
             }
@@ -4362,7 +4391,7 @@
                 const req = f.req ? 'required' : '';
                 const colSize = getFormColClass(currentSheet, f);
 
-                // Pengelompokan visual khusus form Data Siswa (20 kolom)
+                // Pengelompokan visual khusus form Data Siswa (21 kolom)
                 if (currentSheet === 'Siswa') {
                     if (f.name === 'nis') {
                         html += `<div class="col-12"><div class="form-section-title"><i class="fas fa-id-card me-1"></i>Identitas Utama Siswa</div></div>`;
@@ -4516,8 +4545,12 @@
                     html += `<input type="text" class="form-control" name="agama" id="input-agama" list="agamaDatalist" value="${escapeHtml(val)}" placeholder="Pilih atau ketik agama" ${req}>` +
                             `<datalist id="agamaDatalist">${AGAMA_SUGGESTIONS.map(a => `<option value="${a}">`).join('')}</datalist>`;
                 } else if (['penghasilan_ayah','penghasilan_ibu'].includes(f.name)) {
-                    html += `<input type="text" class="form-control" name="${f.name}" id="input-${f.name}" value="${escapeHtml(val)}" placeholder="Contoh: 3000000" ${req}>`;
-                } else if (['no_hp','no_hp_ortu'].includes(f.name)) {
+                    const prevHtml = val && String(val).trim() !== ''
+                        ? `Tampil di tabel: <b>${escapeHtml(formatPenghasilanRupiah(val))}</b>`
+                        : 'Contoh tampilan: Rp. 5.000.000';
+                    html += `<input type="text" class="form-control" name="${f.name}" id="input-${f.name}" value="${escapeHtml(val)}" placeholder="Contoh: 5000000" oninput="updatePenghasilanPreview('${f.name}', this.value)" onchange="updatePenghasilanPreview('${f.name}', this.value)" ${req}>`;
+                    html += `<div class="form-text fs-10 text-primary" id="preview-${f.name}">${prevHtml}</div>`;
+                } else if (['no_hp','no_hp_ayah','no_hp_ortu'].includes(f.name)) {
                     html += `<input type="text" class="form-control" name="${f.name}" id="input-${f.name}" value="${escapeHtml(val)}" placeholder="08xxxxxxxxxx" ${req}>`;
                 } else if (f.type === 'textarea') {
                     html += `<textarea class="form-control" name="${f.name}" id="input-${f.name}" rows="2" ${req}>${escapeHtml(val)}</textarea>`;
@@ -5421,10 +5454,11 @@
                 else if (c === 'alamat_domisili') row[c] = 'Jl. Contoh Alamat No. 1, Surabaya';
                 else if (c === 'nama_ayah') row[c] = 'Bapak Contoh';
                 else if (c === 'pekerjaan_ayah') row[c] = 'Karyawan Swasta';
-                else if (c === 'penghasilan_ayah') row[c] = '3000000';
+                else if (c === 'penghasilan_ayah') row[c] = '5000000';
+                else if (c === 'no_hp_ayah') row[c] = '08129876541';
                 else if (c === 'nama_ibu') row[c] = 'Ibu Contoh';
                 else if (c === 'pekerjaan_ibu') row[c] = 'Ibu Rumah Tangga';
-                else if (c === 'penghasilan_ibu') row[c] = '0';
+                else if (c === 'penghasilan_ibu') row[c] = '2500000';
                 else if (c === 'no_hp') row[c] = String(sample.no_hp || '08123456789');
                 else if (c === 'no_hp_ortu') row[c] = '08129876543';
                 else if (c === 'desil') row[c] = 'Desil 2';
@@ -5555,7 +5589,7 @@
                 forceSheetTextColumns(ws, cols, textCols);
                 ws['!cols'] = cols.map(c => ({
                     wch: (c === 'nama' || c === 'deskripsi' || c === 'deskripsi_program' || c === 'jenis_pelanggaran' || c === 'alamat_domisili' || c === 'event' || c === 'link_sertifikat' || c === 'link_awarding') ? 26
-                        : (c === 'nik' || c === 'nisn' || c === 'no_kip' || c === 'no_hp' || c === 'no_hp_ortu' || c === 'kode_pelanggaran') ? 20
+                        : (c === 'nik' || c === 'nisn' || c === 'no_kip' || c === 'no_hp' || c === 'no_hp_ayah' || c === 'no_hp_ortu' || c === 'kode_pelanggaran') ? 20
                         : 15
                 }));
                 const wb = XLSX.utils.book_new();
@@ -5573,6 +5607,8 @@
             if (['nama_siswa','nama_lengkap'].includes(s)) return 'nama';
             if (['jenis_kelamin','kelamin','l/p'].includes(s)) return 'jk';
             if (['nomor_hp','no_wa','hp','telepon','no_hp_siswa'].includes(s)) return 'no_hp';
+            if (['hp_ayah','nomor_hp_ayah','no_wa_ayah','telepon_ayah'].includes(s)) return 'no_hp_ayah';
+            if (['no_hp_ibu','hp_ibu','nomor_hp_ibu','no_wa_ibu','telepon_ibu','hp_ortu','no_wa_ortu'].includes(s)) return 'no_hp_ortu';
             if (['tgl','tanggal_pelanggaran'].includes(s)) return 'tanggal';
             if (['kode','kode_tata_tertib'].includes(s)) return 'kode_pelanggaran';
             if (['jenis_pelanggaran'].includes(s) && currentSheet === 'Pelanggaran') return 'pelanggaran';
@@ -6345,6 +6381,7 @@
                 visible.forEach(f => {
                     if (f.name === 'password') o[f.label] = '';
                     else if (f.name === 'tanggal_lahir' && r[f.name]) o[f.label] = formatTanggalIndo(r[f.name]);
+                    else if (['penghasilan_ayah','penghasilan_ibu','nominal'].includes(f.name) && r[f.name] && r[f.name] !== '-') o[f.label] = formatPenghasilanRupiah(r[f.name]);
                     else o[f.label] = r[f.name] || '';
                 });
                 if (currentSheet === 'Pelanggaran') {
@@ -6387,8 +6424,7 @@
                         if (f.name === 'tanggal_lahir' && txt !== '-') {
                             txt = formatTanggalIndo(txt);
                         } else if (['nominal','penghasilan_ayah','penghasilan_ibu'].includes(f.name) && txt !== '-') {
-                            const digits = String(txt).replace(/[^0-9]/g, '');
-                            if (digits.length >= 4) txt = 'Rp ' + parseInt(digits, 10).toLocaleString('id-ID');
+                            txt = formatPenghasilanRupiah(txt);
                         }
                         return `<td style="border:1px solid #cbd5e1;padding:${cellPad};">${escapeHtml(txt)}</td>`;
                     }).join('');
