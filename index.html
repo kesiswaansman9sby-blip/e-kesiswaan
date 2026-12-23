@@ -521,6 +521,17 @@
             background-color: rgba(241, 245, 249, 0.88) !important;
             color: #334155;
         }
+        .form-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 4px 8px;
+            border-left: 3px solid var(--primary-bright);
+            background: rgba(224, 242, 254, 0.65);
+            border-radius: 6px;
+        }
 
         .btn {
             font-size: 11.6px;
@@ -554,6 +565,17 @@
             align-items: center;
             justify-content: center;
             font-size: 10.5px;
+        }
+
+        /* SKOR PRESTASI TABLE */
+        .skor-input-cell {
+            min-width: 48px;
+            padding: 3px 4px !important;
+        }
+        .skor-input-cell input {
+            padding: 2px 3px;
+            font-size: 11px;
+            min-width: 42px;
         }
 
         /* DASHBOARD STAT CARDS */
@@ -1406,13 +1428,13 @@
                             </div>
                         </div>
 
-                        <!-- Pengaturan Skor Prestasi (Admin) -->
+                        <!-- Pengaturan Skor Prestasi (Admin) - Termasuk Harapan 3 & Partisipan -->
                         <div class="col-12 hide" id="adminSkorPrestasiConfig">
                             <div class="card p-3 border-start border-success border-4">
                                 <h6 class="fw-bold text-success mb-1 fs-13"><i class="fas fa-trophy me-1"></i>Pengaturan Skor Prestasi</h6>
-                                <p class="text-muted fs-11 mb-2">Tentukan bobot skor berdasarkan kombinasi <b>Tingkat Lomba</b>, <b>Juara</b>, dan <b>Kategori (Individu / Tim)</b>.</p>
+                                <p class="text-muted fs-11 mb-2">Tentukan bobot skor berdasarkan kombinasi <b>Tingkat Lomba</b>, <b>Peringkat / Juara</b> (termasuk <b>Harapan 3</b> &amp; <b>Partisipan</b>), dan <b>Kategori (Individu / Tim)</b>. Geser ke kanan jika layar kecil.</p>
                                 <div class="table-responsive bg-white rounded-3 border">
-                                    <table class="table table-bordered table-sm align-middle text-center mb-0 fs-11">
+                                    <table class="table table-bordered table-sm align-middle text-center mb-0 fs-11" style="min-width:920px;">
                                         <thead>
                                             <tr>
                                                 <th rowspan="2" class="align-middle bg-secondary text-white" style="min-width:105px;">Tingkat</th>
@@ -1421,9 +1443,13 @@
                                                 <th colspan="2" class="bg-primary text-white">Juara 3</th>
                                                 <th colspan="2" class="bg-success text-white">Harapan 1</th>
                                                 <th colspan="2" class="bg-dark text-white">Harapan 2</th>
+                                                <th colspan="2" style="background:#0d9488;color:#fff;">Harapan 3</th>
                                                 <th colspan="2" style="background:#6f42c1;color:#fff;">Best</th>
+                                                <th colspan="2" style="background:#475569;color:#fff;">Partisipan</th>
                                             </tr>
                                             <tr>
+                                                <th class="bg-light">Ind</th><th class="bg-light">Tim</th>
+                                                <th class="bg-light">Ind</th><th class="bg-light">Tim</th>
                                                 <th class="bg-light">Ind</th><th class="bg-light">Tim</th>
                                                 <th class="bg-light">Ind</th><th class="bg-light">Tim</th>
                                                 <th class="bg-light">Ind</th><th class="bg-light">Tim</th>
@@ -1481,7 +1507,7 @@
                             <div class="row g-2 mb-3">
                                 <div class="col-md-4">
                                     <label class="form-label fs-11 text-muted">Tanggal Surat <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="tanggal_surat" placeholder="Contoh: 22 Desember 2026" required>
+                                    <input type="text" class="form-control" name="tanggal_surat" placeholder="Contoh: 23 Desember 2026" required>
                                 </div>
                                 <div class="col-md-8 d-flex align-items-end justify-content-end">
                                     <button type="button" class="btn btn-outline-primary btn-sm bg-white" onclick="addRekomSiswa()"><i class="fas fa-plus me-1"></i>Tambah Siswa</button>
@@ -1592,7 +1618,7 @@
                             </div>
                             <div class="col-6 col-md-3 col-xl-3 filter-nama-group hide">
                                 <label class="form-label"><i class="fas fa-search me-1"></i>Cari Nama / NIS</label>
-                                <input type="text" id="filterNama" class="form-control" placeholder="Ketik nama atau NIS..." oninput="applyFilters(true)">
+                                <input type="text" id="filterNama" class="form-control" placeholder="Ketik nama, NIS, atau NISN..." oninput="applyFilters(true)">
                             </div>
                             <div class="col-6 col-md-2 col-xl-3 filter-ekskul-group hide">
                                 <label class="form-label"><i class="fas fa-running me-1"></i>Ekskul</label>
@@ -1894,7 +1920,8 @@
                             <div class="col-md-8">
                                 <label class="form-label fw-semibold">Respon Cepat (Klik untuk Mengisi Catatan)</label>
                                 <div class="d-flex flex-wrap gap-1 pt-1">
-                                    <button type="button" class="quick-note-chip" data-note="Link bukti sertifikat/foto awarding belum dilampirkan." onclick="applyQuickReviewNote(this.dataset.note)">+ Bukti kosong</button>
+                                    <button type="button" class="quick-note-chip" data-note="Link bukti sertifikat belum dilampirkan." onclick="applyQuickReviewNote(this.dataset.note)">+ Bukti sertifikat</button>
+                                    <button type="button" class="quick-note-chip" data-note="Bila ada, mohon lampirkan juga link foto awarding." onclick="applyQuickReviewNote(this.dataset.note)">+ Foto awarding</button>
                                     <button type="button" class="quick-note-chip" data-note="Akses link Google Drive masih terkunci. Ubah ke 'Siapa saja yang memiliki link'." onclick="applyQuickReviewNote(this.dataset.note)">+ Drive terkunci</button>
                                     <button type="button" class="quick-note-chip" data-note="Nama instansi penyelenggara belum diisi/kurang lengkap." onclick="applyQuickReviewNote(this.dataset.note)">+ Instansi kurang</button>
                                     <button type="button" class="quick-note-chip" data-note="Deskripsi kejuaraan perlu dilengkapi." onclick="applyQuickReviewNote(this.dataset.note)">+ Deskripsi kurang</button>
@@ -1949,6 +1976,10 @@
         /* =====================================================================
            2. KONSTANTA, PEMETAAN TABEL, SKEMA FORM & SPESIFIKASI IMPORT
            ===================================================================== */
+        const PRESTASI_TINGKAT_LIST = ['Kota', 'Provinsi', 'Nasional', 'Internasional', 'Online'];
+        const PRESTASI_JUARA_LIST = ['1', '2', '3', 'Harapan 1', 'Harapan 2', 'Harapan 3', 'Best', 'Partisipan'];
+        const AGAMA_SUGGESTIONS = ['Islam', 'Kristen', 'Katolik', 'Hindu', 'Buddha', 'Konghucu'];
+
         const TABLE_MAP = {
             'Settings': 'settings',
             'Users': 'users',
@@ -1969,6 +2000,11 @@
             'RekomLuar': 'rekom_luar'
         };
 
+        // Catatan: `BASE_COLS` sengaja dijaga persis sesuai kolom tabel PostgreSQL
+        // pada `supabase_migration.sql`. Kolom baru seperti `link_awarding` pada
+        // menu Prestasi disimpan otomatis di JSONB `custom_fields` oleh
+        // `packSupabaseRow()` dan dibuka kembali sebagai `row.link_awarding` oleh
+        // `unpackSupabaseRow()` sehingga langsung berjalan tanpa error skema SQL.
         const BASE_COLS = {
             'Users': ['id', 'username', 'password', 'nama', 'role', 'jabatan', 'kelas_diampu'],
             'Siswa': ['id', 'nis', 'nisn', 'nik', 'nama', 'kelas', 'jk', 'agama', 'desil', 'tempat_lahir', 'tanggal_lahir', 'alamat_domisili', 'no_hp', 'nama_ayah', 'pekerjaan_ayah', 'penghasilan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'penghasilan_ibu', 'no_hp_ortu', 'status_ortu'],
@@ -2016,11 +2052,11 @@
             },
             'Siswa': {
                 requiredHeaders: ['nis', 'kelas', 'nama'],
-                templateCols: ['nis', 'kelas', 'nama', 'jk', 'agama', 'desil', 'nik', 'no_hp', 'nisn', 'tempat_lahir', 'tanggal_lahir', 'alamat_domisili', 'nama_ayah', 'pekerjaan_ayah', 'penghasilan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'penghasilan_ibu', 'no_hp_ortu', 'status_ortu'],
+                templateCols: ['nis', 'nisn', 'nik', 'nama', 'kelas', 'jk', 'agama', 'desil', 'tempat_lahir', 'tanggal_lahir', 'alamat_domisili', 'no_hp', 'nama_ayah', 'pekerjaan_ayah', 'penghasilan_ayah', 'nama_ibu', 'pekerjaan_ibu', 'penghasilan_ibu', 'no_hp_ortu', 'status_ortu'],
                 autoCols: ['Otomatis sinkron Desil 1-5 ke Siswa Mitra'],
                 uniqueDesc: 'nis unik (tidak boleh dobel di file maupun database)',
                 guideNotes: [
-                    'Format kolom nis, nik, nisn, no_hp, dan no_hp_ortu wajib Teks (@) agar tidak terpotong menjadi E+15.',
+                    'Format kolom nis, nisn, nik, no_hp, dan no_hp_ortu wajib Teks (@) agar tidak terpotong menjadi E+15.',
                     'NIK yang diisi akan divalidasi harus 16 digit angka tanpa notasi ilmiah.',
                     'Nilai Desil valid: Desil 1 s.d. Desil 10 atau Non-Desil. Siswa Desil 1-5 otomatis masuk ke Siswa Mitra.',
                     'Nilai JK valid: L atau P. Status Ortu valid: Lengkap, Yatim, Piatu, Yatim Piatu.'
@@ -2067,18 +2103,19 @@
                     'WAJIB menyertakan NIS & Kelas yang persis cocok dengan Data Siswa.',
                     'kode_pelanggaran wajib terdaftar di Master Kode Pelanggaran.',
                     'Kolom nama, jenis pelanggaran, dan poin akan diisi otomatis oleh sistem.',
-                    'Format tanggal: YYYY-MM-DD (misal: 2026-12-22).'
+                    'Format tanggal: YYYY-MM-DD (misal: 2026-12-23).'
                 ]
             },
             'Prestasi': {
                 requiredHeaders: ['nis', 'kelas', 'tanggal', 'event'],
-                templateCols: ['nis', 'kelas', 'tanggal', 'event', 'semester', 'jenis_prestasi', 'tingkat', 'jenis_lomba', 'juara', 'instansi', 'deskripsi', 'skor', 'link_sertifikat', 'status_acc', 'catatan'],
+                templateCols: ['nis', 'kelas', 'tanggal', 'event', 'semester', 'jenis_prestasi', 'tingkat', 'jenis_lomba', 'juara', 'instansi', 'deskripsi', 'skor', 'link_sertifikat', 'link_awarding', 'status_acc', 'catatan'],
                 autoCols: ['nama', 'semester (bila kosong)', 'skor (bila kosong)'],
                 uniqueDesc: 'kombinasi nis + tanggal + event unik (anti-dobel)',
                 guideNotes: [
                     'WAJIB menyertakan NIS & Kelas yang cocok dengan Data Siswa.',
                     'Jenis Prestasi: Akademik / Non-Akademik. Tingkat: Kota / Provinsi / Nasional / Internasional / Online.',
-                    'Kategori Lomba: Individu / Tim. Juara: 1 / 2 / 3 / Harapan 1 / Harapan 2 / Best.',
+                    'Kategori Lomba: Individu / Tim. Juara: 1 / 2 / 3 / Harapan 1 / Harapan 2 / Harapan 3 / Best / Partisipan.',
+                    'Kolom link_sertifikat (bukti sertifikat) & link_awarding (foto awarding, opsional bila ada) wajib berupa URL http/https jika diisi.',
                     'Status ACC: Menunggu / Perlu Revisi / Disetujui / Ditolak (kosong = Menunggu).'
                 ]
             },
@@ -2173,13 +2210,25 @@
                 title: 'Data Siswa',
                 fields: [
                     { name: 'nis', label: 'NIS', type: 'text', req: true },
+                    { name: 'nisn', label: 'NISN', type: 'text', req: false },
                     { name: 'nik', label: 'NIK', type: 'text', req: false },
                     { name: 'nama', label: 'Nama Siswa', type: 'text', req: true },
                     { name: 'kelas', label: 'Kelas', type: 'text', req: true },
                     { name: 'jk', label: 'JK', type: 'select', opts: ['L', 'P'], req: true },
                     { name: 'agama', label: 'Agama', type: 'text', req: true },
                     { name: 'desil', label: 'Desil', type: 'select', opts: ['Desil 1','Desil 2','Desil 3','Desil 4','Desil 5','Desil 6','Desil 7','Desil 8','Desil 9','Desil 10','Non-Desil'], req: false },
-                    { name: 'no_hp', label: 'No. HP', type: 'text', req: false }
+                    { name: 'tempat_lahir', label: 'Tempat Lahir', type: 'text', req: false },
+                    { name: 'tanggal_lahir', label: 'Tanggal Lahir', type: 'date', req: false },
+                    { name: 'no_hp', label: 'No. HP Siswa', type: 'text', req: false },
+                    { name: 'alamat_domisili', label: 'Alamat Domisili', type: 'textarea', req: false },
+                    { name: 'nama_ayah', label: 'Nama Ayah', type: 'text', req: false },
+                    { name: 'pekerjaan_ayah', label: 'Pekerjaan Ayah', type: 'text', req: false },
+                    { name: 'penghasilan_ayah', label: 'Penghasilan Ayah', type: 'text', req: false },
+                    { name: 'nama_ibu', label: 'Nama Ibu', type: 'text', req: false },
+                    { name: 'pekerjaan_ibu', label: 'Pekerjaan Ibu', type: 'text', req: false },
+                    { name: 'penghasilan_ibu', label: 'Penghasilan Ibu', type: 'text', req: false },
+                    { name: 'no_hp_ortu', label: 'No. HP Ortu', type: 'text', req: false },
+                    { name: 'status_ortu', label: 'Status Ortu', type: 'select', opts: ['Lengkap', 'Yatim', 'Piatu', 'Yatim Piatu'], req: false }
                 ]
             },
             'KodePelanggaran': {
@@ -2269,14 +2318,15 @@
                     { name: 'nis', label: 'NIS', type: 'text', req: true },
                     { name: 'nama', label: 'Nama Siswa', type: 'text', req: true },
                     { name: 'jenis_prestasi', label: 'Jenis Prestasi', type: 'select', opts: ['Akademik', 'Non-Akademik'], req: true },
-                    { name: 'tingkat', label: 'Tingkat', type: 'select', opts: ['Kota', 'Provinsi', 'Nasional', 'Internasional', 'Online'], req: true },
+                    { name: 'tingkat', label: 'Tingkat', type: 'select', opts: PRESTASI_TINGKAT_LIST, req: true },
                     { name: 'jenis_lomba', label: 'Kategori', type: 'select', opts: ['Individu', 'Tim'], req: true },
-                    { name: 'juara', label: 'Juara', type: 'select', opts: ['1', '2', '3', 'Harapan 1', 'Harapan 2', 'Best'], req: true },
+                    { name: 'juara', label: 'Juara', type: 'select', opts: PRESTASI_JUARA_LIST, req: true },
                     { name: 'event', label: 'Nama Event / Lomba', type: 'text', req: true },
                     { name: 'instansi', label: 'Instansi', type: 'text', req: false },
                     { name: 'deskripsi', label: 'Deskripsi', type: 'textarea', req: false },
                     { name: 'skor', label: 'Skor', type: 'number', req: false },
-                    { name: 'link_sertifikat', label: 'Bukti (G-Drive)', type: 'text', req: false },
+                    { name: 'link_sertifikat', label: 'Bukti Sertifikat (G-Drive)', type: 'text', req: false },
+                    { name: 'link_awarding', label: 'Foto Awarding (G-Drive)', type: 'text', req: false },
                     { name: 'status_acc', label: 'Status', type: 'select', opts: ['Menunggu', 'Perlu Revisi', 'Disetujui', 'Ditolak'], req: true },
                     { name: 'catatan', label: 'Catatan', type: 'textarea', req: false }
                 ]
@@ -2418,7 +2468,30 @@
                 app_doc_rekom_dalam: '',
                 app_doc_rekom_luar: '',
                 app_gas_docs_url: '',
-                app_prestasi_skor: '{"Kota_Individu_1":"10","Kota_Tim_1":"5","Kota_Individu_2":"8","Kota_Tim_2":"4","Provinsi_Individu_1":"20","Provinsi_Tim_1":"10","Provinsi_Individu_2":"15","Provinsi_Tim_2":"8","Nasional_Individu_1":"30","Nasional_Tim_1":"15","Internasional_Individu_1":"50","Internasional_Tim_1":"30"}',
+                app_prestasi_skor: JSON.stringify({
+                    Kota_Individu_1: '10', Kota_Tim_1: '5',
+                    Kota_Individu_2: '8', Kota_Tim_2: '4',
+                    Kota_Individu_3: '6', Kota_Tim_3: '3',
+                    Kota_Individu_Harapan_1: '5', Kota_Tim_Harapan_1: '3',
+                    Kota_Individu_Harapan_2: '4', Kota_Tim_Harapan_2: '2',
+                    Kota_Individu_Harapan_3: '3', Kota_Tim_Harapan_3: '2',
+                    Kota_Individu_Best: '5', Kota_Tim_Best: '3',
+                    Kota_Individu_Partisipan: '2', Kota_Tim_Partisipan: '1',
+                    Provinsi_Individu_1: '20', Provinsi_Tim_1: '10',
+                    Provinsi_Individu_2: '15', Provinsi_Tim_2: '8',
+                    Provinsi_Individu_3: '12', Provinsi_Tim_3: '6',
+                    Provinsi_Individu_Harapan_1: '10', Provinsi_Tim_Harapan_1: '5',
+                    Provinsi_Individu_Harapan_2: '8', Provinsi_Tim_Harapan_2: '4',
+                    Provinsi_Individu_Harapan_3: '6', Provinsi_Tim_Harapan_3: '3',
+                    Provinsi_Individu_Best: '10', Provinsi_Tim_Best: '5',
+                    Provinsi_Individu_Partisipan: '4', Provinsi_Tim_Partisipan: '2',
+                    Nasional_Individu_1: '30', Nasional_Tim_1: '15',
+                    Nasional_Individu_Harapan_3: '10', Nasional_Tim_Harapan_3: '5',
+                    Nasional_Individu_Partisipan: '6', Nasional_Tim_Partisipan: '3',
+                    Internasional_Individu_1: '50', Internasional_Tim_1: '30',
+                    Internasional_Individu_Harapan_3: '15', Internasional_Tim_Harapan_3: '8',
+                    Internasional_Individu_Partisipan: '10', Internasional_Tim_Partisipan: '5'
+                }),
                 app_batas_poin: '80',
                 app_master_ekskul: JSON.stringify(DEFAULT_EKSKUL_LIST),
                 custom_columns_schema: '{}'
@@ -2435,11 +2508,41 @@
                 { id: '9', username: '1001', password: '123', nama: 'Andi Siswa', role: 'siswa', jabatan: 'Siswa 10A', kelas_diampu: '' }
             ],
             'Siswa': [
-                { id: '1', nis: '1001', nik: '3578011205090001', nama: 'Andi Siswa', kelas: '10A', jk: 'L', agama: 'Islam', desil: 'Desil 2', no_hp: '08123456789' },
-                { id: '2', nis: '1002', nik: '3578011508080002', nama: 'Budi Siswa', kelas: '11B', jk: 'L', agama: 'Kristen', desil: 'Desil 7', no_hp: '08123456780' },
-                { id: '3', nis: '1003', nik: '3578012003090003', nama: 'Cici Wijaya', kelas: '10A', jk: 'P', agama: 'Islam', desil: 'Desil 4', no_hp: '08123456781' },
-                { id: '4', nis: '1004', nik: '3578010409080004', nama: 'Dina Putri', kelas: '11A', jk: 'P', agama: 'Islam', desil: 'Desil 3', no_hp: '08123456782' },
-                { id: '5', nis: '1005', nik: '3578012211070005', nama: 'Eko Pratama', kelas: '12A', jk: 'L', agama: 'Hindu', desil: 'Non-Desil', no_hp: '08123456783' }
+                {
+                    id: '1', nis: '1001', nisn: '0091234501', nik: '3578011205090001', nama: 'Andi Siswa', kelas: '10A', jk: 'L', agama: 'Islam', desil: 'Desil 2',
+                    tempat_lahir: 'Surabaya', tanggal_lahir: '2009-05-12', alamat_domisili: 'Jl. Wijaya Kusuma No. 12, Genteng, Surabaya', no_hp: '08123456789',
+                    nama_ayah: 'Slamet Riyadi', pekerjaan_ayah: 'Karyawan Swasta', penghasilan_ayah: '2500000',
+                    nama_ibu: 'Siti Aminah', pekerjaan_ibu: 'Ibu Rumah Tangga', penghasilan_ibu: '0',
+                    no_hp_ortu: '08129000001', status_ortu: 'Lengkap'
+                },
+                {
+                    id: '2', nis: '1002', nisn: '0081234502', nik: '3578011508080002', nama: 'Budi Siswa', kelas: '11B', jk: 'L', agama: 'Kristen', desil: 'Desil 7',
+                    tempat_lahir: 'Sidoarjo', tanggal_lahir: '2008-08-15', alamat_domisili: 'Jl. Pemuda No. 45, Surabaya', no_hp: '08123456780',
+                    nama_ayah: 'Hendra Gunawan', pekerjaan_ayah: 'PNS', penghasilan_ayah: '5500000',
+                    nama_ibu: 'Maria Lestari', pekerjaan_ibu: 'Guru', penghasilan_ibu: '4200000',
+                    no_hp_ortu: '08129000002', status_ortu: 'Lengkap'
+                },
+                {
+                    id: '3', nis: '1003', nisn: '0091234503', nik: '3578012003090003', nama: 'Cici Wijaya', kelas: '10A', jk: 'P', agama: 'Islam', desil: 'Desil 4',
+                    tempat_lahir: 'Surabaya', tanggal_lahir: '2009-03-20', alamat_domisili: 'Jl. Walikota Mustajab No. 8, Surabaya', no_hp: '08123456781',
+                    nama_ayah: 'Agus Wijaya', pekerjaan_ayah: 'Wiraswasta', penghasilan_ayah: '3200000',
+                    nama_ibu: 'Rina Marlina', pekerjaan_ibu: 'Pedagang', penghasilan_ibu: '1500000',
+                    no_hp_ortu: '08129000003', status_ortu: 'Lengkap'
+                },
+                {
+                    id: '4', nis: '1004', nisn: '0081234504', nik: '3578010409080004', nama: 'Dina Putri', kelas: '11A', jk: 'P', agama: 'Islam', desil: 'Desil 3',
+                    tempat_lahir: 'Gresik', tanggal_lahir: '2008-09-04', alamat_domisili: 'Jl. Ngemplak No. 21, Surabaya', no_hp: '08123456782',
+                    nama_ayah: 'Alm. Bambang', pekerjaan_ayah: '-', penghasilan_ayah: '0',
+                    nama_ibu: 'Dewi Kartika', pekerjaan_ibu: 'Penjahit', penghasilan_ibu: '1800000',
+                    no_hp_ortu: '08129000004', status_ortu: 'Yatim'
+                },
+                {
+                    id: '5', nis: '1005', nisn: '0071234505', nik: '3578012211070005', nama: 'Eko Pratama', kelas: '12A', jk: 'L', agama: 'Hindu', desil: 'Non-Desil',
+                    tempat_lahir: 'Denpasar', tanggal_lahir: '2007-11-22', alamat_domisili: 'Jl. Kusuma Bangsa No. 60, Surabaya', no_hp: '08123456783',
+                    nama_ayah: 'I Made Surya', pekerjaan_ayah: 'Arsitek', penghasilan_ayah: '8000000',
+                    nama_ibu: 'Ni Luh Sari', pekerjaan_ibu: 'Wiraswasta', penghasilan_ibu: '4500000',
+                    no_hp_ortu: '08129000005', status_ortu: 'Lengkap'
+                }
             ],
             'KodePelanggaran': [
                 { id: '1', kode_pelanggaran: 'P01', jenis_pelanggaran: 'Terlambat Datang', poin: '10' },
@@ -2478,11 +2581,11 @@
                 { id: '6', tanggal: '2026-10-08', kelas: '10A', nis: '1001', nama: 'Andi Siswa', kode_pelanggaran: 'P01', pelanggaran: 'Terlambat Datang', poin: '10' }
             ],
             'Prestasi': [
-                { id: '1', tanggal: '2025-03-11', semester: 'Genap', kelas: '10A', nis: '1003', nama: 'Cici Wijaya', jenis_prestasi: 'Non-Akademik', tingkat: 'Kota', jenis_lomba: 'Tim', juara: '2', event: 'Kejuaraan Basket Pelajar', instansi: 'Dispora Surabaya', deskripsi: 'Juara 2 Tingkat Kota', skor: '10', link_sertifikat: 'https://drive.google.com', status_acc: 'Disetujui', catatan: '' },
-                { id: '2', tanggal: '2025-09-18', semester: 'Ganjil', kelas: '11B', nis: '1002', nama: 'Budi Siswa', jenis_prestasi: 'Akademik', tingkat: 'Provinsi', jenis_lomba: 'Individu', juara: '1', event: 'Olimpiade Sains Provinsi', instansi: 'Dinas Pendidikan Jatim', deskripsi: 'Juara 1 Provinsi', skor: '20', link_sertifikat: 'https://drive.google.com', status_acc: 'Disetujui', catatan: '' },
-                { id: '3', tanggal: '2026-03-01', semester: 'Genap', kelas: '10A', nis: '1001', nama: 'Andi Siswa', jenis_prestasi: 'Akademik', tingkat: 'Nasional', jenis_lomba: 'Individu', juara: '1', event: 'Olimpiade Matematika Nasional', instansi: 'Kemendikbud', deskripsi: 'Medali Emas Nasional', skor: '30', link_sertifikat: 'https://drive.google.com', status_acc: 'Disetujui', catatan: '' },
-                { id: '4', tanggal: '2026-09-20', semester: 'Ganjil', kelas: '10A', nis: '1001', nama: 'Andi Siswa', jenis_prestasi: 'Non-Akademik', tingkat: 'Kota', jenis_lomba: 'Individu', juara: '1', event: 'Lomba Catur Pelajar', instansi: 'Percasi Surabaya', deskripsi: 'Menunggu verifikasi', skor: '10', link_sertifikat: 'https://drive.google.com', status_acc: 'Menunggu', catatan: '' },
-                { id: '5', tanggal: '2026-11-05', semester: 'Ganjil', kelas: '10A', nis: '1001', nama: 'Andi Siswa', jenis_prestasi: 'Non-Akademik', tingkat: 'Provinsi', jenis_lomba: 'Individu', juara: '2', event: 'Kejuaraan Pencak Silat Pelajar', instansi: '', deskripsi: 'Juara 2 kelas tanding putra', skor: '15', link_sertifikat: '', status_acc: 'Perlu Revisi', catatan: 'Link sertifikat belum dilampirkan dan nama instansi penyelenggara belum diisi.' }
+                { id: '1', tanggal: '2025-03-11', semester: 'Genap', kelas: '10A', nis: '1003', nama: 'Cici Wijaya', jenis_prestasi: 'Non-Akademik', tingkat: 'Kota', jenis_lomba: 'Tim', juara: '2', event: 'Kejuaraan Basket Pelajar', instansi: 'Dispora Surabaya', deskripsi: 'Juara 2 Tingkat Kota', skor: '4', link_sertifikat: 'https://drive.google.com', link_awarding: 'https://drive.google.com', status_acc: 'Disetujui', catatan: '' },
+                { id: '2', tanggal: '2025-09-18', semester: 'Ganjil', kelas: '11B', nis: '1002', nama: 'Budi Siswa', jenis_prestasi: 'Akademik', tingkat: 'Provinsi', jenis_lomba: 'Individu', juara: '1', event: 'Olimpiade Sains Provinsi', instansi: 'Dinas Pendidikan Jatim', deskripsi: 'Juara 1 Provinsi', skor: '20', link_sertifikat: 'https://drive.google.com', link_awarding: '', status_acc: 'Disetujui', catatan: '' },
+                { id: '3', tanggal: '2026-03-01', semester: 'Genap', kelas: '10A', nis: '1001', nama: 'Andi Siswa', jenis_prestasi: 'Akademik', tingkat: 'Nasional', jenis_lomba: 'Individu', juara: '1', event: 'Olimpiade Matematika Nasional', instansi: 'Kemendikbud', deskripsi: 'Medali Emas Nasional', skor: '30', link_sertifikat: 'https://drive.google.com', link_awarding: 'https://drive.google.com', status_acc: 'Disetujui', catatan: '' },
+                { id: '4', tanggal: '2026-09-20', semester: 'Ganjil', kelas: '10A', nis: '1001', nama: 'Andi Siswa', jenis_prestasi: 'Non-Akademik', tingkat: 'Kota', jenis_lomba: 'Individu', juara: 'Harapan 3', event: 'Lomba Catur Pelajar', instansi: 'Percasi Surabaya', deskripsi: 'Menunggu verifikasi', skor: '3', link_sertifikat: 'https://drive.google.com', link_awarding: '', status_acc: 'Menunggu', catatan: '' },
+                { id: '5', tanggal: '2026-11-05', semester: 'Ganjil', kelas: '10A', nis: '1001', nama: 'Andi Siswa', jenis_prestasi: 'Non-Akademik', tingkat: 'Provinsi', jenis_lomba: 'Individu', juara: 'Partisipan', event: 'Festival Pencak Silat Pelajar', instansi: '', deskripsi: 'Peserta perwakilan sekolah', skor: '4', link_sertifikat: '', link_awarding: '', status_acc: 'Perlu Revisi', catatan: 'Link sertifikat belum dilampirkan dan nama instansi penyelenggara belum diisi.' }
             ],
             'Ekskul': [
                 { id: '1', ekskul: 'Pramuka', kelas: '10A', nis: '1001', nama: 'Andi Siswa', jk: 'L', agama: 'Islam', nilai: 'A', deskripsi: 'Aktif dan disiplin dalam latihan' },
@@ -2536,6 +2639,12 @@
                 if (m >= 0 && m < 12) return `${parseInt(p[2], 10)} ${months[m]} ${p[0]}`;
             }
             return String(dateStr);
+        }
+        function formatJuaraDisplay(juara) {
+            const j = String(juara || '').trim();
+            if (!j) return '-';
+            if (j === 'Partisipan' || j === 'Best') return j;
+            return `Juara ${j}`;
         }
         function getTodayIndo() { return formatTanggalIndo(getLocalYYYYMMDD(new Date())); }
         function startLoading(msg = 'Sedang memproses...') {
@@ -3028,13 +3137,11 @@
         function renderSkorPrestasiTable() {
             const tbody = document.getElementById('skorPrestasiTableBody');
             if (!tbody) return;
-            const tingkats = ['Kota', 'Provinsi', 'Nasional', 'Internasional', 'Online'];
-            const juaras = ['1', '2', '3', 'Harapan 1', 'Harapan 2', 'Best'];
-            tbody.innerHTML = tingkats.map(t => {
-                const cells = juaras.map(j => {
+            tbody.innerHTML = PRESTASI_TINGKAT_LIST.map(t => {
+                const cells = PRESTASI_JUARA_LIST.map(j => {
                     const sj = j.replace(/\s+/g, '_');
-                    return `<td><input type="number" id="skor_${t}_Individu_${sj}" class="form-control form-control-sm text-center p-1" value="0"></td>` +
-                           `<td><input type="number" id="skor_${t}_Tim_${sj}" class="form-control form-control-sm text-center p-1" value="0"></td>`;
+                    return `<td class="skor-input-cell"><input type="number" id="skor_${t}_Individu_${sj}" class="form-control form-control-sm text-center" value="0" min="0"></td>` +
+                           `<td class="skor-input-cell"><input type="number" id="skor_${t}_Tim_${sj}" class="form-control form-control-sm text-center" value="0" min="0"></td>`;
                 }).join('');
                 return `<tr><td class="fw-bold bg-light text-start ps-2">${t}</td>${cells}</tr>`;
             }).join('');
@@ -3102,12 +3209,12 @@
             if (document.getElementById('docsLuarInput')) document.getElementById('docsLuarInput').value = appDocRekomLuar;
             if (document.getElementById('gasDocsWebhookInput')) document.getElementById('gasDocsWebhookInput').value = appGasDocsUrl;
 
-            ['Kota','Provinsi','Nasional','Internasional','Online'].forEach(t => {
-                ['1','2','3','Harapan 1','Harapan 2','Best'].forEach(j => {
+            PRESTASI_TINGKAT_LIST.forEach(t => {
+                PRESTASI_JUARA_LIST.forEach(j => {
                     ['Individu','Tim'].forEach(k => {
                         const key = `${t}_${k}_${j.replace(/\s+/g, '_')}`;
                         const el = document.getElementById(`skor_${key}`);
-                        if (el) el.value = appPrestasiSkor[key] || 0;
+                        if (el) el.value = appPrestasiSkor[key] !== undefined ? appPrestasiSkor[key] : 0;
                     });
                 });
             });
@@ -3193,17 +3300,17 @@
         }
         async function savePrestasiSkor() {
             const rules = {};
-            ['Kota','Provinsi','Nasional','Internasional','Online'].forEach(t => {
-                ['1','2','3','Harapan 1','Harapan 2','Best'].forEach(j => {
+            PRESTASI_TINGKAT_LIST.forEach(t => {
+                PRESTASI_JUARA_LIST.forEach(j => {
                     ['Individu','Tim'].forEach(k => {
                         const key = `${t}_${k}_${j.replace(/\s+/g, '_')}`;
                         const el = document.getElementById(`skor_${key}`);
-                        rules[key] = el ? el.value : '0';
+                        rules[key] = el ? (el.value || '0') : '0';
                     });
                 });
             });
             appPrestasiSkor = rules;
-            await saveSettingSingle('app_prestasi_skor', JSON.stringify(rules), 'Skor prestasi berhasil disimpan!');
+            await saveSettingSingle('app_prestasi_skor', JSON.stringify(rules), 'Skor prestasi (termasuk Harapan 3 & Partisipan) berhasil disimpan!');
         }
         async function saveDocsSettings() {
             const d = document.getElementById('docsDalamInput').value.trim();
@@ -3702,6 +3809,8 @@
             if (fn) rows = rows.filter(d =>
                 (d.nama && String(d.nama).toLowerCase().includes(fn)) ||
                 (d.nis && String(d.nis).toLowerCase().includes(fn)) ||
+                (d.nisn && String(d.nisn).toLowerCase().includes(fn)) ||
+                (d.nik && String(d.nik).toLowerCase().includes(fn)) ||
                 (d.username && String(d.username).toLowerCase().includes(fn))
             );
             if (hasEkskul && fe) rows = rows.filter(d => d.ekskul && String(d.ekskul).toLowerCase().includes(fe));
@@ -3853,18 +3962,35 @@
                     } else if (f.name === 'status_pencairan') {
                         const map = { 'Sudah Cair': 'success', 'Sudah Aktivasi': 'info', 'Belum Aktivasi': 'warning', 'Dibatalkan': 'danger' };
                         content = `<span class="badge bg-${map[raw] || 'secondary'} bg-opacity-25 text-dark border">${escapeHtml(raw || '-')}</span>`;
+                    } else if (f.name === 'status_ortu' && raw && raw !== '-') {
+                        const map = {
+                            'Lengkap': 'bg-light text-secondary border',
+                            'Yatim': 'bg-info bg-opacity-10 text-primary border border-primary border-opacity-25',
+                            'Piatu': 'bg-warning bg-opacity-25 text-warning-emphasis border border-warning',
+                            'Yatim Piatu': 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'
+                        };
+                        content = `<span class="badge ${map[raw] || 'bg-light text-secondary border'}">${escapeHtml(raw)}</span>`;
                     } else if (f.name === 'status_acc') {
                         content = getPrestasiStatusBadgeHtml(raw);
                     } else if (f.name === 'link_sertifikat') {
                         const safeUrl = normalizeBuktiUrl(raw);
                         if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
-                            content = `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2 fs-11"><i class="fas fa-link me-1"></i>Bukti</a>`;
+                            content = `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2 fs-11"><i class="fas fa-certificate me-1"></i>Sertifikat</a>`;
                         } else if (raw && raw !== '-') {
                             content = `<span class="badge bg-warning bg-opacity-25 text-dark border border-warning" title="${escapeHtml(raw)}">Link Invalid</span>`;
                         } else if (currentSheet === 'Prestasi') {
                             content = `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"><i class="fas fa-exclamation-circle me-1"></i>Belum Ada</span>`;
                         } else {
                             content = '-';
+                        }
+                    } else if (f.name === 'link_awarding') {
+                        const safeUrl = normalizeBuktiUrl(raw);
+                        if (safeUrl && /^https?:\/\//i.test(safeUrl)) {
+                            content = `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-0 px-2 fs-11"><i class="fas fa-camera me-1"></i>Awarding</a>`;
+                        } else if (raw && raw !== '-') {
+                            content = `<span class="badge bg-warning bg-opacity-25 text-dark border border-warning" title="${escapeHtml(raw)}">Link Invalid</span>`;
+                        } else {
+                            content = '<span class="text-muted fs-11">-</span>';
                         }
                     } else if (f.name === 'catatan' && currentSheet === 'Prestasi') {
                         cellClass = 'wrap-cell';
@@ -3887,7 +4013,8 @@
                     } else if (['nominal','penghasilan_ayah','penghasilan_ibu'].includes(f.name) && raw) {
                         const digits = raw.replace(/[^0-9]/g, '');
                         if (digits.length >= 4) content = 'Rp ' + parseInt(digits, 10).toLocaleString('id-ID');
-                    } else if (f.type === 'textarea' || ['jenis_pelanggaran','deskripsi','deskripsi_nilai','event'].includes(f.name)) {
+                        else if (digits === '0') content = 'Rp 0';
+                    } else if (f.type === 'textarea' || ['jenis_pelanggaran','deskripsi','deskripsi_nilai','event','alamat_domisili'].includes(f.name)) {
                         cellClass = 'wrap-cell';
                     }
 
@@ -4148,6 +4275,16 @@
             if (el) el.value = (t && j && ju) ? (appPrestasiSkor[`${t}_${j}_${ju.replace(/\s+/g, '_')}`] || 0) : '';
         }
 
+        function getFormColClass(sheetName, field) {
+            if (field.type === 'textarea' || field.type === 'role_multi' || field.type === 'diampu_multi') return 'col-12';
+            if (sheetName === 'Siswa') {
+                if (['nis','nisn','nik','tempat_lahir','tanggal_lahir','no_hp','nama_ayah','pekerjaan_ayah','penghasilan_ayah','nama_ibu','pekerjaan_ibu','penghasilan_ibu'].includes(field.name)) return 'col-md-4';
+                if (['kelas','jk'].includes(field.name)) return 'col-md-3';
+                return 'col-md-6';
+            }
+            return 'col-md-6';
+        }
+
         function generateForm(data = null) {
             const schema = window.currentDynamicSchema;
             const container = document.getElementById('formInputs');
@@ -4187,7 +4324,18 @@
                 let val = data && data[f.name] !== undefined && data[f.name] !== null ? String(data[f.name]) : '';
                 if (f.name === 'desil' && val) val = normalizeDesilValue(val);
                 const req = f.req ? 'required' : '';
-                const colSize = (f.type === 'textarea' || f.type === 'role_multi' || f.type === 'diampu_multi') ? 'col-12' : 'col-md-6';
+                const colSize = getFormColClass(currentSheet, f);
+
+                // Pengelompokan visual khusus form Data Siswa (20 kolom)
+                if (currentSheet === 'Siswa') {
+                    if (f.name === 'nis') {
+                        html += `<div class="col-12"><div class="form-section-title"><i class="fas fa-id-card me-1"></i>Identitas Utama Siswa</div></div>`;
+                    } else if (f.name === 'tempat_lahir') {
+                        html += `<div class="col-12 mt-2"><div class="form-section-title"><i class="fas fa-map-marker-alt me-1"></i>Kelahiran, Kontak &amp; Alamat</div></div>`;
+                    } else if (f.name === 'nama_ayah') {
+                        html += `<div class="col-12 mt-2"><div class="form-section-title"><i class="fas fa-house-user me-1"></i>Data Orang Tua / Wali</div></div>`;
+                    }
+                }
 
                 if (f.type === 'role_multi') {
                     const ketuaOpts = allEkskul.map(ex => `<option value="ketua ${escapeHtml(ex.toLowerCase())}">Ketua ${escapeHtml(ex)}</option>`).join('');
@@ -4270,10 +4418,13 @@
                     html += `<select class="form-select" name="${f.name}" id="input-${f.name}" ${req} onchange="autoFillSkorPrestasi()"><option value="">-- Pilih --</option>${f.opts.map(o => `<option value="${escapeHtml(o)}" ${val===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}</select>`;
                 } else if (currentSheet === 'Prestasi' && f.name === 'skor') {
                     html += `<input type="number" class="form-control fw-bold text-primary" name="skor" id="input-skor" value="${escapeHtml(val)}" readonly ${req}>`;
-                    html += `<div class="form-text fs-11">Terhitung otomatis dari Tingkat, Kategori &amp; Juara.</div>`;
+                    html += `<div class="form-text fs-11">Terhitung otomatis dari Tingkat, Kategori &amp; Juara (termasuk Harapan 3 &amp; Partisipan).</div>`;
                 } else if (currentSheet === 'Prestasi' && f.name === 'link_sertifikat') {
                     html += `<input type="text" class="form-control" name="link_sertifikat" id="input-link_sertifikat" value="${escapeHtml(val)}" placeholder="https://drive.google.com/..." ${req}>`;
-                    html += `<div class="form-text fs-11">Atur akses Google Drive ke <b>Siapa saja yang memiliki link</b>.</div>`;
+                    html += `<div class="form-text fs-10">Link bukti sertifikat/piagam (atur akses Google Drive ke <b>Siapa saja yang memiliki link</b>).</div>`;
+                } else if (currentSheet === 'Prestasi' && f.name === 'link_awarding') {
+                    html += `<input type="text" class="form-control" name="link_awarding" id="input-link_awarding" value="${escapeHtml(val)}" placeholder="https://drive.google.com/... (opsional bila ada)">`;
+                    html += `<div class="form-text fs-10">Opsional — isi bila memiliki link Google Drive foto penyerahan / awarding.</div>`;
                 } else if (isLinkedSheet && f.name === 'kelas') {
                     if (isPureSiswaOnPrestasi) {
                         const my = referenceDataSiswa.find(s => cleanKeyStr(s.nis) === cleanKeyStr(currentUser.username));
@@ -4318,8 +4469,17 @@
                     html += '</select>';
                 } else if (currentSheet === 'Pelanggaran' && ['pelanggaran','poin'].includes(f.name)) {
                     html += `<input type="${f.type}" class="form-control" name="${f.name}" id="input-${f.name}" value="${escapeHtml(val)}" readonly ${req}>`;
+                } else if (f.name === 'nisn') {
+                    html += `<input type="text" class="form-control" name="nisn" id="input-nisn" maxlength="10" value="${escapeHtml(val)}" placeholder="10 digit NISN" ${req}>`;
                 } else if (f.name === 'nik') {
                     html += `<input type="text" class="form-control" name="nik" id="input-nik" maxlength="16" value="${escapeHtml(val)}" placeholder="16 digit NIK" ${req}>`;
+                } else if (f.name === 'agama' && currentSheet === 'Siswa') {
+                    html += `<input type="text" class="form-control" name="agama" id="input-agama" list="agamaDatalist" value="${escapeHtml(val)}" placeholder="Pilih atau ketik agama" ${req}>` +
+                            `<datalist id="agamaDatalist">${AGAMA_SUGGESTIONS.map(a => `<option value="${a}">`).join('')}</datalist>`;
+                } else if (['penghasilan_ayah','penghasilan_ibu'].includes(f.name)) {
+                    html += `<input type="text" class="form-control" name="${f.name}" id="input-${f.name}" value="${escapeHtml(val)}" placeholder="Contoh: 3000000" ${req}>`;
+                } else if (['no_hp','no_hp_ortu'].includes(f.name)) {
+                    html += `<input type="text" class="form-control" name="${f.name}" id="input-${f.name}" value="${escapeHtml(val)}" placeholder="08xxxxxxxxxx" ${req}>`;
                 } else if (f.type === 'textarea') {
                     html += `<textarea class="form-control" name="${f.name}" id="input-${f.name}" rows="2" ${req}>${escapeHtml(val)}</textarea>`;
                 } else if (f.type === 'select') {
@@ -4389,8 +4549,14 @@
 
         async function handleFormSubmit(e) {
             e.preventDefault();
-            const formData = {};
-            new FormData(e.target).forEach((val, key) => { formData[key] = String(val).trim(); });
+            const submitted = {};
+            new FormData(e.target).forEach((val, key) => { submitted[key] = String(val).trim(); });
+
+            // Pertahankan field yang tidak dirender pada form role terbatas (mis. Wali Kelas / Pembina)
+            const prevExisting = submitted.id
+                ? (isPreview ? (mockDB[currentSheet] || []) : appData).find(r => String(r.id) === String(submitted.id))
+                : null;
+            const formData = prevExisting ? { ...prevExisting, ...submitted } : { ...submitted };
 
             // Validasi manual konsisten anti-dobel
             const allRowsCurrent = isPreview ? (mockDB[currentSheet] || []) : appData;
@@ -4430,13 +4596,26 @@
                 if (rawLink) {
                     const normalizedLink = normalizeBuktiUrl(rawLink);
                     if (!/^https?:\/\/\S+$/i.test(normalizedLink)) {
-                        Swal.fire('Format Link Kurang Valid', 'Masukkan URL lengkap (contoh: https://drive.google.com/...) atau kosongkan dulu jika belum tersedia.', 'warning');
+                        Swal.fire('Link Sertifikat Kurang Valid', 'Masukkan URL lengkap (contoh: https://drive.google.com/...) atau kosongkan dulu jika belum tersedia.', 'warning');
                         return;
                     }
                     formData.link_sertifikat = normalizedLink;
                 } else {
                     formData.link_sertifikat = '';
                 }
+
+                const rawAwardLink = String(formData.link_awarding || '').trim();
+                if (rawAwardLink) {
+                    const normalizedAward = normalizeBuktiUrl(rawAwardLink);
+                    if (!/^https?:\/\/\S+$/i.test(normalizedAward)) {
+                        Swal.fire('Link Foto Awarding Kurang Valid', 'Masukkan URL lengkap (contoh: https://drive.google.com/...) atau kosongkan bila tidak ada.', 'warning');
+                        return;
+                    }
+                    formData.link_awarding = normalizedAward;
+                } else {
+                    formData.link_awarding = '';
+                }
+
                 if ((formData.skor === '' || formData.skor === undefined) && formData.tingkat && formData.jenis_lomba && formData.juara) {
                     formData.skor = String(appPrestasiSkor[`${formData.tingkat}_${formData.jenis_lomba}_${formData.juara.replace(/\s+/g, '_')}`] || 0);
                 }
@@ -4449,18 +4628,17 @@
                     formData.status_acc = 'Menunggu';
 
                     if (formData.id) {
-                        const prevRow = (isPreview ? mockDB.Prestasi : appData).find(d => String(d.id) === String(formData.id));
-                        if (!prevRow || !canEditSpecificRow('Prestasi', prevRow, currentUser)) {
+                        if (!prevExisting || !canEditSpecificRow('Prestasi', prevExisting, currentUser)) {
                             Swal.fire('Terkunci', 'Pengajuan ini tidak dapat diubah lagi.', 'warning');
                             return;
                         }
-                        if (String(prevRow.status_acc || '') === 'Perlu Revisi') {
-                            const baseNote = String(prevRow.catatan || '').replace(/\n?\[Direvisi siswa [^\]]+\]\s*$/g, '').trim();
+                        if (String(prevExisting.status_acc || '') === 'Perlu Revisi') {
+                            const baseNote = String(prevExisting.catatan || '').replace(/\n?\[Direvisi siswa [^\]]+\]\s*$/g, '').trim();
                             formData.catatan = baseNote
                                 ? `${baseNote}\n[Direvisi siswa ${getTodayIndo()}]`
                                 : `[Direvisi siswa ${getTodayIndo()}]`;
                         } else {
-                            formData.catatan = prevRow.catatan || '';
+                            formData.catatan = prevExisting.catatan || '';
                         }
                     } else {
                         formData.catatan = '';
@@ -4492,11 +4670,8 @@
 
             startLoading('Menyimpan data...');
             try {
-                let isEdit = Boolean(formData.id);
-                let oldSiswa = null;
-                if (currentSheet === 'Siswa' && isEdit) {
-                    oldSiswa = (isPreview ? mockDB.Siswa : appData).find(s => String(s.id) === String(formData.id)) || null;
-                }
+                const isEdit = Boolean(formData.id);
+                const oldSiswa = (currentSheet === 'Siswa' && isEdit) ? prevExisting : null;
                 if (!isEdit) formData.id = Date.now().toString() + Math.floor(Math.random() * 100);
 
                 if (isPreview) {
@@ -4634,23 +4809,33 @@
             const safeUrl = normalizeBuktiUrl(row.link_sertifikat);
             const hasValidUrl = Boolean(safeUrl && /^https?:\/\//i.test(safeUrl));
             const buktiHtml = hasValidUrl
-                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2 fs-11"><i class="fas fa-external-link-alt me-1"></i>Buka Bukti Sertifikat</a>`
-                : `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"><i class="fas fa-exclamation-circle me-1"></i>Belum Dilampirkan / Tidak Valid</span>`;
+                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2 fs-11"><i class="fas fa-certificate me-1"></i>Buka Sertifikat</a>`
+                : `<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25"><i class="fas fa-exclamation-circle me-1"></i>Belum Ada / Invalid</span>`;
+
+            const safeAwardUrl = normalizeBuktiUrl(row.link_awarding);
+            const hasValidAwardUrl = Boolean(safeAwardUrl && /^https?:\/\//i.test(safeAwardUrl));
+            const awardingHtml = hasValidAwardUrl
+                ? `<a href="${escapeHtml(safeAwardUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-0 px-2 fs-11"><i class="fas fa-camera me-1"></i>Buka Foto Awarding</a>`
+                : (row.link_awarding
+                    ? `<span class="badge bg-warning bg-opacity-25 text-dark border border-warning">Link Tidak Valid</span>`
+                    : `<span class="text-muted fs-11 fst-italic">Tidak dilampirkan (opsional)</span>`);
 
             document.getElementById('reviewPrestasiSummary').innerHTML = `
                 <div class="review-meta-grid">
                     <div><div class="review-meta-label">Siswa</div><div class="fw-bold text-dark">${escapeHtml(row.nama || '-')}</div><div class="text-muted fs-11">NIS ${escapeHtml(row.nis || '-')} • ${escapeHtml(row.kelas || '-')}</div></div>
                     <div><div class="review-meta-label">Tanggal &amp; Semester</div><div class="fw-semibold">${escapeHtml(formatTanggalIndo(row.tanggal) || '-')}</div><div class="text-muted fs-11">Semester ${escapeHtml(row.semester || '-')}</div></div>
                     <div><div class="review-meta-label">Event / Lomba</div><div class="fw-bold text-primary">${escapeHtml(row.event || '-')}</div><div class="text-muted fs-11">${escapeHtml(row.jenis_prestasi || '-')} • ${escapeHtml(row.jenis_lomba || '-')}</div></div>
-                    <div><div class="review-meta-label">Tingkat &amp; Juara</div><div class="fw-semibold">${escapeHtml(row.tingkat || '-')} — Juara ${escapeHtml(row.juara || '-')}</div><div class="text-muted fs-11">Status saat ini: ${getPrestasiStatusBadgeHtml(row.status_acc)}</div></div>
+                    <div><div class="review-meta-label">Tingkat &amp; Peringkat</div><div class="fw-semibold">${escapeHtml(row.tingkat || '-')} — ${escapeHtml(formatJuaraDisplay(row.juara))}</div><div class="text-muted fs-11">Status saat ini: ${getPrestasiStatusBadgeHtml(row.status_acc)}</div></div>
                     <div><div class="review-meta-label">Instansi Penyelenggara</div><div>${row.instansi ? escapeHtml(row.instansi) : '<span class="text-danger fw-semibold">Belum diisi</span>'}</div></div>
-                    <div><div class="review-meta-label">Bukti Sertifikat / Foto</div><div class="mt-1">${buktiHtml}</div></div>
+                    <div><div class="review-meta-label">Bukti Sertifikat</div><div class="mt-1">${buktiHtml}</div></div>
+                    <div><div class="review-meta-label">Foto Awarding (Bila Ada)</div><div class="mt-1">${awardingHtml}</div></div>
                     <div style="grid-column: 1 / -1;"><div class="review-meta-label">Deskripsi Kejuaraan</div><div style="white-space:pre-line;">${row.deskripsi ? escapeHtml(row.deskripsi) : '<span class="text-muted fst-italic">Belum diisi</span>'}</div></div>
                 </div>
             `;
 
             const missing = [];
-            if (!hasValidUrl) missing.push('Link bukti sertifikat/foto awarding belum ada atau format URL tidak valid');
+            if (!hasValidUrl) missing.push('Link bukti sertifikat belum ada atau format URL tidak valid');
+            if (row.link_awarding && !hasValidAwardUrl) missing.push('Link foto awarding terisi tetapi format URL tidak valid');
             if (!String(row.instansi || '').trim()) missing.push('Instansi penyelenggara belum diisi');
             if (!String(row.deskripsi || '').trim()) missing.push('Deskripsi kejuaraan masih kosong');
             if (!String(row.event || '').trim()) missing.push('Nama event/lomba kosong');
@@ -4668,7 +4853,7 @@
             } else {
                 compBox.innerHTML = `
                     <div class="alert alert-success border-success border-opacity-25 py-2 px-3 mb-0 fs-11">
-                        <i class="fas fa-check-double me-1"></i>Seluruh kolom utama dan link bukti sudah terisi. Silakan cek kebenaran link bukti sebelum meng-ACC.
+                        <i class="fas fa-check-double me-1"></i>Seluruh kolom utama dan link bukti sertifikat sudah terisi. Silakan cek kebenaran link bukti sebelum meng-ACC.
                     </div>
                 `;
             }
@@ -4781,12 +4966,18 @@
             const safeUrl = normalizeBuktiUrl(row.link_sertifikat);
             const hasValidUrl = Boolean(safeUrl && /^https?:\/\//i.test(safeUrl));
             const buktiHtml = hasValidUrl
-                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2 fs-11"><i class="fas fa-external-link-alt me-1"></i>Buka Bukti</a>`
+                ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary py-0 px-2 fs-11"><i class="fas fa-certificate me-1"></i>Sertifikat</a>`
                 : '<span class="text-danger fs-11 fw-semibold">Belum dilampirkan</span>';
+
+            const safeAwardUrl = normalizeBuktiUrl(row.link_awarding);
+            const hasValidAwardUrl = Boolean(safeAwardUrl && /^https?:\/\//i.test(safeAwardUrl));
+            const awardHtml = hasValidAwardUrl
+                ? `<a href="${escapeHtml(safeAwardUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-success py-0 px-2 fs-11"><i class="fas fa-camera me-1"></i>Awarding</a>`
+                : '<span class="text-muted fs-11 fst-italic">Tidak ada</span>';
 
             Swal.fire({
                 title: 'Detail Pengajuan Prestasi',
-                width: 580,
+                width: 600,
                 html: `
                     <div class="text-start fs-12">
                         <div class="mb-2">${getPrestasiStatusBadgeHtml(row.status_acc)}</div>
@@ -4794,9 +4985,11 @@
                             <div><div class="review-meta-label">Nama / NIS</div><div class="fw-bold">${escapeHtml(row.nama || '-')} (${escapeHtml(row.nis || '-')})</div></div>
                             <div><div class="review-meta-label">Kelas / Tanggal</div><div>${escapeHtml(row.kelas || '-')} • ${escapeHtml(formatTanggalIndo(row.tanggal) || '-')}</div></div>
                             <div><div class="review-meta-label">Event / Lomba</div><div class="fw-bold text-primary">${escapeHtml(row.event || '-')}</div></div>
-                            <div><div class="review-meta-label">Tingkat &amp; Juara</div><div>${escapeHtml(row.tingkat || '-')} — Juara ${escapeHtml(row.juara || '-')} (${escapeHtml(row.jenis_lomba || '-')})</div></div>
+                            <div><div class="review-meta-label">Tingkat &amp; Peringkat</div><div>${escapeHtml(row.tingkat || '-')} — ${escapeHtml(formatJuaraDisplay(row.juara))} (${escapeHtml(row.jenis_lomba || '-')})</div></div>
                             <div><div class="review-meta-label">Instansi</div><div>${escapeHtml(row.instansi || '-')}</div></div>
-                            <div><div class="review-meta-label">Skor &amp; Bukti</div><div class="d-flex align-items-center gap-2 mt-1"><span class="badge bg-success">${escapeHtml(row.skor || 0)}</span>${buktiHtml}</div></div>
+                            <div><div class="review-meta-label">Skor</div><div class="mt-1"><span class="badge bg-success">${escapeHtml(row.skor || 0)}</span></div></div>
+                            <div><div class="review-meta-label">Bukti Sertifikat</div><div class="mt-1">${buktiHtml}</div></div>
+                            <div><div class="review-meta-label">Foto Awarding</div><div class="mt-1">${awardHtml}</div></div>
                             <div style="grid-column:1 / -1;"><div class="review-meta-label">Deskripsi</div><div style="white-space:pre-line;">${escapeHtml(row.deskripsi || '-')}</div></div>
                         </div>
                         <div class="p-2 px-3 rounded-3 bg-light border">
@@ -4838,7 +5031,8 @@
                 });
                 if (!inp.isConfirmed) return;
                 const safeCol = inp.value.trim().toLowerCase().replace(/[^a-z0-9\s_]/g, '').replace(/\s+/g, '_');
-                if (!safeCol || (BASE_COLS[currentSheet] || []).includes(safeCol)) {
+                const isBuiltIn = (BASE_COLS[currentSheet] || []).includes(safeCol) || (SCHEMAS[currentSheet]?.fields || []).some(f => f.name === safeCol);
+                if (!safeCol || isBuiltIn) {
                     Swal.fire('Info', 'Nama kolom tidak valid atau sudah menjadi kolom bawaan.', 'warning');
                     return;
                 }
@@ -5184,6 +5378,14 @@
                 else if (c === 'agama') row[c] = String(sample.agama || 'Islam');
                 else if (c === 'nik') row[c] = sheetName === 'Siswa' ? '3578011205099999' : String(sample.nik || '3578011205090001');
                 else if (c === 'nisn') row[c] = '0098765432';
+                else if (c === 'tempat_lahir') row[c] = 'Surabaya';
+                else if (c === 'alamat_domisili') row[c] = 'Jl. Contoh Alamat No. 1, Surabaya';
+                else if (c === 'nama_ayah') row[c] = 'Bapak Contoh';
+                else if (c === 'pekerjaan_ayah') row[c] = 'Karyawan Swasta';
+                else if (c === 'penghasilan_ayah') row[c] = '3000000';
+                else if (c === 'nama_ibu') row[c] = 'Ibu Contoh';
+                else if (c === 'pekerjaan_ibu') row[c] = 'Ibu Rumah Tangga';
+                else if (c === 'penghasilan_ibu') row[c] = '0';
                 else if (c === 'no_hp') row[c] = String(sample.no_hp || '08123456789');
                 else if (c === 'no_hp_ortu') row[c] = '08129876543';
                 else if (c === 'desil') row[c] = 'Desil 2';
@@ -5212,6 +5414,7 @@
                 else if (c === 'instansi') row[c] = 'Dinas Pendidikan';
                 else if (c === 'skor') row[c] = '10';
                 else if (c === 'link_sertifikat') row[c] = 'https://drive.google.com/...';
+                else if (c === 'link_awarding') row[c] = 'https://drive.google.com/...';
                 else if (c === 'status_acc') row[c] = 'Menunggu';
                 else if (c === 'nilai') row[c] = 'A';
                 else if (c === 'deskripsi') row[c] = 'Aktif mengikuti kegiatan';
@@ -5312,7 +5515,7 @@
                 const textCols = cols.filter(c => TEXT_ID_COLS.includes(c) || DATE_COLS.includes(c) || c === 'kelas' || c === 'ekskul');
                 forceSheetTextColumns(ws, cols, textCols);
                 ws['!cols'] = cols.map(c => ({
-                    wch: (c === 'nama' || c === 'deskripsi' || c === 'deskripsi_program' || c === 'jenis_pelanggaran' || c === 'alamat_domisili' || c === 'event' || c === 'link_sertifikat') ? 26
+                    wch: (c === 'nama' || c === 'deskripsi' || c === 'deskripsi_program' || c === 'jenis_pelanggaran' || c === 'alamat_domisili' || c === 'event' || c === 'link_sertifikat' || c === 'link_awarding') ? 26
                         : (c === 'nik' || c === 'nisn' || c === 'no_kip' || c === 'no_hp' || c === 'no_hp_ortu' || c === 'kode_pelanggaran') ? 20
                         : 15
                 }));
@@ -5338,7 +5541,8 @@
             if (['no_kip/pip','no_kip_pip','kip','pip','nomor_kip'].includes(s)) return 'no_kip';
             if (s === 'status_orang_tua') return 'status_ortu';
             if (s === 'status_pengajuan') return 'status_acc';
-            if (['link_bukti','link_bukti_sertifikat'].includes(s)) return 'link_sertifikat';
+            if (['link_bukti','link_bukti_sertifikat','bukti_sertifikat','link_sertifikat_gdrive'].includes(s)) return 'link_sertifikat';
+            if (['link_foto_awarding','foto_awarding','bukti_awarding','link_awarding_gdrive','awarding'].includes(s)) return 'link_awarding';
             return s;
         }
 
@@ -5652,7 +5856,7 @@
                 errors.push({ rowNumber, nis: nis || '-', kelasFile: kelasFile || '-', kelasMaster: kelasMaster || '-', namaMaster: namaMaster || '-', issueType, message });
             };
 
-            // 5. Validasi setiap baris 1 per 1 secara menyeluruh (tidak berhenti di error pertama agar user langsung dapat daftar lengkap!)
+            // 5. Validasi setiap baris 1 per 1 secara menyeluruh
             rawRows.forEach((rawRow, idx) => {
                 const rowNum = rawRow._rowNum || (idx + 2);
                 const row = { ...rawRow };
@@ -5883,7 +6087,7 @@
                             } else row.jenis_prestasi = jp;
                         }
                         if (row.tingkat) {
-                            const tk = ['Kota', 'Provinsi', 'Nasional', 'Internasional', 'Online'].find(x => x.toLowerCase() === row.tingkat.toLowerCase());
+                            const tk = PRESTASI_TINGKAT_LIST.find(x => x.toLowerCase() === row.tingkat.toLowerCase());
                             if (!tk) {
                                 pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Tingkat Tidak Valid', `tingkat "${row.tingkat}" tidak valid.`);
                                 rowHasErr = true;
@@ -5897,9 +6101,9 @@
                             } else row.jenis_lomba = jl;
                         }
                         if (row.juara) {
-                            const ju = ['1', '2', '3', 'Harapan 1', 'Harapan 2', 'Best'].find(x => x.toLowerCase() === row.juara.toLowerCase());
+                            const ju = PRESTASI_JUARA_LIST.find(x => x.toLowerCase() === row.juara.toLowerCase());
                             if (!ju) {
-                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Juara Tidak Valid', `juara "${row.juara}" tidak valid (1, 2, 3, Harapan 1, Harapan 2, Best).`);
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Juara Tidak Valid', `juara "${row.juara}" tidak valid (${PRESTASI_JUARA_LIST.join(', ')}).`);
                                 rowHasErr = true;
                             } else row.juara = ju;
                         }
@@ -5918,6 +6122,13 @@
                                 pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Link Tidak Valid', `link_sertifikat "${row.link_sertifikat}" bukan URL http/https yang valid.`);
                                 rowHasErr = true;
                             } else row.link_sertifikat = normUrl;
+                        }
+                        if (row.link_awarding) {
+                            const normAward = normalizeBuktiUrl(row.link_awarding);
+                            if (!/^https?:\/\/\S+$/i.test(normAward)) {
+                                pushErr(rowNum, nis, row.kelas, refSiswa?.kelas, refSiswa?.nama, 'Link Tidak Valid', `link_awarding "${row.link_awarding}" bukan URL http/https yang valid.`);
+                                rowHasErr = true;
+                            } else row.link_awarding = normAward;
                         }
                         if (!row.skor && row.tingkat && row.jenis_lomba && row.juara) {
                             row.skor = String(appPrestasiSkor[`${row.tingkat}_${row.jenis_lomba}_${row.juara.replace(/\s+/g, '_')}`] || 0);
@@ -6112,24 +6323,34 @@
         function buildReportTableHTML(includeTTD = false) {
             const schema = window.currentDynamicSchema;
             const visible = schema.fields.filter(f => !(currentSheet === 'Pelanggaran' && f.name === 'kode_pelanggaran' && !showKodePelanggaranColumn) && f.name !== 'password');
+            const fontSize = visible.length > 14 ? '8px' : (visible.length > 9 ? '9.5px' : '11px');
+            const cellPad = visible.length > 14 ? '3px' : '5px';
+
             let html = `<div style="font-family:Arial,sans-serif;color:#1e293b;">
                 <div style="text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;margin-bottom:14px;">
                     <div style="font-size:12px;font-weight:bold;">SMA NEGERI 9 SURABAYA</div>
                     <h2 style="margin:3px 0;font-size:17px;">LAPORAN ${escapeHtml(schema.title.toUpperCase())}</h2>
                     <div style="font-size:11px;color:#64748b;">Dicetak pada: ${getTodayIndo()}</div>
                 </div>
-                <table style="width:100%;border-collapse:collapse;font-size:11px;">
-                    <thead><tr><th style="border:1px solid #cbd5e1;padding:6px;background:#f1f5f9;">No</th>` +
-                    visible.map(f => `<th style="border:1px solid #cbd5e1;padding:6px;background:#f1f5f9;text-align:left;">${escapeHtml(f.label)}</th>`).join('') +
-                    (currentSheet === 'Pelanggaran' ? '<th style="border:1px solid #cbd5e1;padding:6px;background:#f1f5f9;">Sisa Poin</th>' : '') +
+                <table style="width:100%;border-collapse:collapse;font-size:${fontSize};">
+                    <thead><tr><th style="border:1px solid #cbd5e1;padding:${cellPad};background:#f1f5f9;">No</th>` +
+                    visible.map(f => `<th style="border:1px solid #cbd5e1;padding:${cellPad};background:#f1f5f9;text-align:left;">${escapeHtml(f.label)}</th>`).join('') +
+                    (currentSheet === 'Pelanggaran' ? `<th style="border:1px solid #cbd5e1;padding:${cellPad};background:#f1f5f9;">Sisa Poin</th>` : '') +
                     '</tr></thead><tbody>';
             filteredData.forEach((r, i) => {
-                html += `<tr><td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${i + 1}</td>` +
-                    visible.map(f => `<td style="border:1px solid #cbd5e1;padding:5px;">${escapeHtml(r[f.name] || '-')}</td>`).join('');
+                html += `<tr><td style="border:1px solid #cbd5e1;padding:${cellPad};text-align:center;">${i + 1}</td>` +
+                    visible.map(f => {
+                        let txt = r[f.name] || '-';
+                        if (['nominal','penghasilan_ayah','penghasilan_ibu'].includes(f.name) && txt !== '-') {
+                            const digits = String(txt).replace(/[^0-9]/g, '');
+                            if (digits.length >= 4) txt = 'Rp ' + parseInt(digits, 10).toLocaleString('id-ID');
+                        }
+                        return `<td style="border:1px solid #cbd5e1;padding:${cellPad};">${escapeHtml(txt)}</td>`;
+                    }).join('');
                 if (currentSheet === 'Pelanggaran') {
                     const tot = appData.filter(d => cleanNis(d.nis) === cleanNis(r.nis)).reduce((s, d) => s + (parseInt(d.poin, 10) || 0), 0);
                     const red = (referenceDataPrestasi || []).filter(d => cleanNis(d.nis) === cleanNis(r.nis) && d.status_acc === 'Disetujui').reduce((s, d) => s + (parseInt(d.skor, 10) || 0), 0);
-                    html += `<td style="border:1px solid #cbd5e1;padding:5px;text-align:center;font-weight:bold;">${tot > appBatasPoin ? Math.max(appBatasPoin, tot - red) : tot}</td>`;
+                    html += `<td style="border:1px solid #cbd5e1;padding:${cellPad};text-align:center;font-weight:bold;">${tot > appBatasPoin ? Math.max(appBatasPoin, tot - red) : tot}</td>`;
                 }
                 html += '</tr>';
             });
@@ -6150,7 +6371,7 @@
             if (!filteredData.length) { Swal.fire('Info', 'Tidak ada data untuk dicetak.', 'warning'); return; }
             const w = window.open('', '_blank');
             if (!w) { Swal.fire('Pop-up Diblokir', 'Izinkan pop-up browser atau gunakan Download PDF (F4).', 'warning'); return; }
-            w.document.write(`<!DOCTYPE html><html><head><title>Laporan ${escapeHtml(currentSheet)}</title></head><body style="margin:18px;">${buildReportTableHTML(currentSheet === 'Pelanggaran')}<script>window.onload=()=>setTimeout(()=>{window.print();window.close();},400);<\/script></body></html>`);
+            w.document.write(`<!DOCTYPE html><html><head><title>Laporan ${escapeHtml(currentSheet)}</title></head><body style="margin:14px;">${buildReportTableHTML(currentSheet === 'Pelanggaran')}<script>window.onload=()=>setTimeout(()=>{window.print();window.close();},400);<\/script></body></html>`);
             w.document.close();
         }
 
@@ -6158,10 +6379,10 @@
             if (!filteredData.length) { Swal.fire('Info', 'Tidak ada data.', 'warning'); return; }
             startLoading('Menyiapkan PDF F4...');
             const el = document.createElement('div');
-            el.style.padding = '12px';
+            el.style.padding = '10px';
             el.innerHTML = buildReportTableHTML(currentSheet === 'Pelanggaran');
             html2pdf().set({
-                margin: 10,
+                margin: 8,
                 filename: `Laporan_${currentSheet}_${getLocalYYYYMMDD()}.pdf`,
                 html2canvas: { scale: 2 },
                 jsPDF: { unit: 'mm', format: [215.9, 330.2], orientation: window.currentDynamicSchema.fields.length > 6 ? 'landscape' : 'portrait' }
