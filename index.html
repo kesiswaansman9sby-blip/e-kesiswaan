@@ -1953,8 +1953,8 @@
         /* =====================================================================
            1. KONFIGURASI SUPABASE (ISI SAAT DEPLOY KE GITHUB PAGES / VERCEL)
            ===================================================================== */
-        const SUPABASE_URL = 'https://yfzzrfzwetrhesndgedr.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_GC9jT4e-BGzyyZRPPaPNtw_vc-vv8V2';
+        const SUPABASE_URL = 'PASTE_SUPABASE_URL_ANDA_DISINI';
+        const SUPABASE_ANON_KEY = 'PASTE_SUPABASE_ANON_KEY_ANDA_DISINI';
         // Opsional: URL Web App Apps Script jika masih ingin memakai template Google Docs Drive lama
         const GAS_DOCS_WEBHOOK_URL = '';
 
@@ -2115,9 +2115,10 @@
                 requiredHeaders: ['nis', 'kelas', 'tanggal', 'event'],
                 templateCols: ['nis', 'kelas', 'tanggal', 'event', 'semester', 'jenis_prestasi', 'tingkat', 'jenis_lomba', 'juara', 'instansi', 'deskripsi', 'skor', 'link_sertifikat', 'link_awarding', 'status_acc', 'catatan'],
                 autoCols: ['nama', 'semester (bila kosong)', 'skor (bila kosong)'],
-                uniqueDesc: 'kombinasi nis + tanggal + event unik (anti-dobel)',
+                uniqueDesc: 'kombinasi nis + kelas + tanggal + event + juara unik (dalam 1 hari boleh >1 prestasi asal event atau juara berbeda)',
                 guideNotes: [
                     'WAJIB menyertakan NIS & Kelas yang cocok dengan Data Siswa.',
+                    'Dalam 1 hari yang sama, siswa dengan NIS & Kelas sama DIPERBOLEHKAN memiliki lebih dari 1 prestasi selama event atau keterangan juara berbeda (misal: Juara 1 dan Juara 2 / Best / Partisipan).',
                     'Jenis Prestasi: Akademik / Non-Akademik. Tingkat: Kota / Provinsi / Nasional / Internasional / Online.',
                     'Kategori Lomba: Individu / Tim. Juara: 1 / 2 / 3 / Harapan 1 / Harapan 2 / Harapan 3 / Best / Partisipan.',
                     'Kolom link_sertifikat (bukti sertifikat) & link_awarding (foto awarding, opsional bila ada) wajib berupa URL http/https jika diisi.',
@@ -5905,7 +5906,10 @@
                 if (sheet === 'Proker') return `pk:${cleanKeyStr(row.ekskul)}|${cleanKeyStr(row.nama_program)}|${String(row.tanggal_mulai || '').trim()}`;
                 if (sheet === 'ProkerOsis') return `pko:${cleanKeyStr(row.nama_program)}|${String(row.tanggal_mulai || '').trim()}`;
                 if (sheet === 'Pelanggaran') return `pl:${cleanNis(row.nis)}|${String(row.tanggal || '').trim()}|${cleanKeyStr(row.kode_pelanggaran)}`;
-                if (sheet === 'Prestasi') return `pr:${cleanNis(row.nis)}|${String(row.tanggal || '').trim()}|${cleanKeyStr(row.event)}`;
+                if (sheet === 'Prestasi') {
+                    const tglNorm = parseStatDate(row.tanggal)?.ymd || String(row.tanggal || '').trim();
+                    return `pr:${cleanNis(row.nis)}|${cleanKeyStr(row.kelas)}|${tglNorm}|${cleanKeyStr(row.event)}|${cleanKeyStr(row.juara)}`;
+                }
                 if (sheet === 'SiswaEkskul') return `se:${cleanKeyStr(row.ekskul)}|${cleanNis(row.nis)}`;
                 if (sheet === 'Ekskul') return `ek:${cleanKeyStr(row.ekskul)}|${cleanNis(row.nis)}`;
                 if (sheet === 'PengurusEkskul') return `pe:${cleanKeyStr(row.ekskul)}|${cleanNis(row.nis)}`;
