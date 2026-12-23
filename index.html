@@ -2058,6 +2058,7 @@
                 guideNotes: [
                     'Format kolom nis, nisn, nik, no_hp, dan no_hp_ortu wajib Teks (@) agar tidak terpotong menjadi E+15.',
                     'NIK yang diisi akan divalidasi harus 16 digit angka tanpa notasi ilmiah.',
+                    'Kolom tanggal_lahir menerima format YYYY-MM-DD, DD/MM/YYYY, atau teks Indonesia (misal: 5 Januari 2010) dan otomatis ditampilkan seperti "5 Januari 2010".',
                     'Nilai Desil valid: Desil 1 s.d. Desil 10 atau Non-Desil. Siswa Desil 1-5 otomatis masuk ke Siswa Mitra.',
                     'Nilai JK valid: L atau P. Status Ortu valid: Lengkap, Yatim, Piatu, Yatim Piatu.'
                 ]
@@ -2510,14 +2511,14 @@
             'Siswa': [
                 {
                     id: '1', nis: '1001', nisn: '0091234501', nik: '3578011205090001', nama: 'Andi Siswa', kelas: '10A', jk: 'L', agama: 'Islam', desil: 'Desil 2',
-                    tempat_lahir: 'Surabaya', tanggal_lahir: '2009-05-12', alamat_domisili: 'Jl. Wijaya Kusuma No. 12, Genteng, Surabaya', no_hp: '08123456789',
+                    tempat_lahir: 'Surabaya', tanggal_lahir: '2010-01-05', alamat_domisili: 'Jl. Wijaya Kusuma No. 12, Genteng, Surabaya', no_hp: '08123456789',
                     nama_ayah: 'Slamet Riyadi', pekerjaan_ayah: 'Karyawan Swasta', penghasilan_ayah: '2500000',
                     nama_ibu: 'Siti Aminah', pekerjaan_ibu: 'Ibu Rumah Tangga', penghasilan_ibu: '0',
                     no_hp_ortu: '08129000001', status_ortu: 'Lengkap'
                 },
                 {
                     id: '2', nis: '1002', nisn: '0081234502', nik: '3578011508080002', nama: 'Budi Siswa', kelas: '11B', jk: 'L', agama: 'Kristen', desil: 'Desil 7',
-                    tempat_lahir: 'Sidoarjo', tanggal_lahir: '2008-08-15', alamat_domisili: 'Jl. Pemuda No. 45, Surabaya', no_hp: '08123456780',
+                    tempat_lahir: 'Sidoarjo', tanggal_lahir: '2009-05-04', alamat_domisili: 'Jl. Pemuda No. 45, Surabaya', no_hp: '08123456780',
                     nama_ayah: 'Hendra Gunawan', pekerjaan_ayah: 'PNS', penghasilan_ayah: '5500000',
                     nama_ibu: 'Maria Lestari', pekerjaan_ibu: 'Guru', penghasilan_ibu: '4200000',
                     no_hp_ortu: '08129000002', status_ortu: 'Lengkap'
@@ -2610,6 +2611,25 @@
         /* =====================================================================
            5. HELPER UTILITAS & KEAMANAN
            ===================================================================== */
+        const INDO_MONTH_NAMES = [
+            'Januari','Februari','Maret','April','Mei','Juni',
+            'Juli','Agustus','September','Oktober','November','Desember'
+        ];
+        const MONTH_NAME_MAP = {
+            jan: 1, januari: 1, january: 1,
+            feb: 2, februari: 2, february: 2,
+            mar: 3, maret: 3, march: 3,
+            apr: 4, april: 4,
+            mei: 5, may: 5,
+            jun: 6, juni: 6, june: 6,
+            jul: 7, juli: 7, july: 7,
+            ags: 8, agt: 8, agu: 8, aug: 8, agustus: 8, august: 8,
+            sep: 9, sept: 9, september: 9,
+            okt: 10, oct: 10, oktober: 10, october: 10,
+            nov: 11, nop: 11, november: 11, nopember: 11,
+            des: 12, dec: 12, desember: 12, december: 12
+        };
+
         function escapeHtml(str) {
             return String(str === null || str === undefined ? '' : str)
                 .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -2632,13 +2652,20 @@
         }
         function formatTanggalIndo(dateStr) {
             if (!dateStr) return '';
-            const months = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
-            const p = String(dateStr).split('-');
-            if (p.length === 3) {
-                const m = parseInt(p[1], 10) - 1;
-                if (m >= 0 && m < 12) return `${parseInt(p[2], 10)} ${months[m]} ${p[0]}`;
+            const raw = String(dateStr).trim();
+            if (!raw || raw === '-') return raw;
+            const parsed = parseStatDate(raw);
+            if (parsed) {
+                return `${parsed.day} ${INDO_MONTH_NAMES[parsed.month - 1]} ${parsed.year}`;
             }
-            return String(dateStr);
+            return raw;
+        }
+        function updateTanggalLahirPreview(val) {
+            const el = document.getElementById('preview-tanggal_lahir');
+            if (!el) return;
+            el.innerHTML = val
+                ? `Tampil di tabel: <b>${escapeHtml(formatTanggalIndo(val))}</b>`
+                : 'Contoh tampilan: 5 Januari 2010';
         }
         function formatJuaraDisplay(juara) {
             const j = String(juara || '').trim();
@@ -2701,25 +2728,28 @@
             return out;
         }
 
-        // Validasi tanggal kalender ketat (menolak 2026-02-31 atau 2026-13-01)
+        // Validasi tanggal kalender ketat (mendukung YYYY-MM-DD, DD/MM/YYYY, ISO timestamp, serta nama bulan Indonesia seperti "5 Januari 2010")
         function parseStatDate(raw) {
             if (!raw) return null;
             const str = String(raw).trim();
             if (!str) return null;
             let y, mo, d;
-            let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/);
+            let m = str.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s].*)?$/);
             if (m) {
                 y = parseInt(m[1], 10); mo = parseInt(m[2], 10); d = parseInt(m[3], 10);
+            } else if ((m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})(?:[\s].*)?$/))) {
+                d = parseInt(m[1], 10); mo = parseInt(m[2], 10); y = parseInt(m[3], 10);
+            } else if ((m = str.match(/^(\d{1,2})\s+([a-zA-Z]+)\.?,?\s+(\d{4})$/))) {
+                d = parseInt(m[1], 10);
+                mo = MONTH_NAME_MAP[m[2].toLowerCase()] || 0;
+                y = parseInt(m[3], 10);
             } else {
-                m = str.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/);
-                if (m) {
-                    d = parseInt(m[1], 10); mo = parseInt(m[2], 10); y = parseInt(m[3], 10);
-                } else {
-                    const dt = new Date(str);
-                    if (isNaN(dt.getTime())) return null;
-                    y = dt.getFullYear(); mo = dt.getMonth() + 1; d = dt.getDate();
-                    return { year: y, month: mo, day: d, ymd: `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}` };
-                }
+                if (!/^\d{4}/.test(str) && !/[a-zA-Z]{3}/.test(str)) return null;
+                const dt = new Date(str);
+                if (isNaN(dt.getTime())) return null;
+                y = dt.getFullYear(); mo = dt.getMonth() + 1; d = dt.getDate();
+                if (y < 1900 || y > 2100) return null;
+                return { year: y, month: mo, day: d, ymd: `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}` };
             }
             if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2100) return null;
             const check = new Date(y, mo - 1, d);
@@ -3956,6 +3986,8 @@
                             return `<span class="badge ${cls} me-1 mb-1">${escapeHtml(r.toUpperCase())}</span>`;
                         });
                         content = chips.join('') || '-';
+                    } else if (f.name === 'tanggal_lahir' && raw && raw !== '-') {
+                        content = escapeHtml(formatTanggalIndo(raw));
                     } else if (f.name === 'status') {
                         const map = { 'Selesai': 'success', 'Berjalan': 'primary', 'Rencana': 'warning' };
                         content = `<span class="badge bg-${map[raw] || 'secondary'} bg-opacity-25 text-dark border">${escapeHtml(raw || '-')}</span>`;
@@ -4323,6 +4355,10 @@
             schema.fields.forEach(f => {
                 let val = data && data[f.name] !== undefined && data[f.name] !== null ? String(data[f.name]) : '';
                 if (f.name === 'desil' && val) val = normalizeDesilValue(val);
+                if (f.type === 'date' && val) {
+                    const parsedDateVal = parseStatDate(val);
+                    if (parsedDateVal) val = parsedDateVal.ymd;
+                }
                 const req = f.req ? 'required' : '';
                 const colSize = getFormColClass(currentSheet, f);
 
@@ -4473,6 +4509,9 @@
                     html += `<input type="text" class="form-control" name="nisn" id="input-nisn" maxlength="10" value="${escapeHtml(val)}" placeholder="10 digit NISN" ${req}>`;
                 } else if (f.name === 'nik') {
                     html += `<input type="text" class="form-control" name="nik" id="input-nik" maxlength="16" value="${escapeHtml(val)}" placeholder="16 digit NIK" ${req}>`;
+                } else if (f.name === 'tanggal_lahir') {
+                    html += `<input type="date" class="form-control" name="tanggal_lahir" id="input-tanggal_lahir" value="${escapeHtml(val)}" oninput="updateTanggalLahirPreview(this.value)" onchange="updateTanggalLahirPreview(this.value)" ${req}>`;
+                    html += `<div class="form-text fs-10 text-primary" id="preview-tanggal_lahir">${val ? `Tampil di tabel: <b>${escapeHtml(formatTanggalIndo(val))}</b>` : 'Contoh tampilan: 5 Januari 2010'}</div>`;
                 } else if (f.name === 'agama' && currentSheet === 'Siswa') {
                     html += `<input type="text" class="form-control" name="agama" id="input-agama" list="agamaDatalist" value="${escapeHtml(val)}" placeholder="Pilih atau ketik agama" ${req}>` +
                             `<datalist id="agamaDatalist">${AGAMA_SUGGESTIONS.map(a => `<option value="${a}">`).join('')}</datalist>`;
@@ -5400,7 +5439,7 @@
                 else if (c === 'poin') row[c] = '10';
                 else if (c === 'tanggal' || c === 'tanggal_mulai') row[c] = today;
                 else if (c === 'tanggal_selesai') row[c] = today;
-                else if (c === 'tanggal_lahir') row[c] = '2009-05-12';
+                else if (c === 'tanggal_lahir') row[c] = '5 Januari 2010';
                 else if (c === 'ekskul') row[c] = userEx;
                 else if (c === 'nama_program') row[c] = 'Latihan Rutin Semester Genap';
                 else if (c === 'penanggung_jawab') row[c] = 'Pembina';
@@ -5925,7 +5964,7 @@
                     if (row.tanggal_lahir) {
                         const p = parseStatDate(row.tanggal_lahir);
                         if (!p) {
-                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'Tanggal Tidak Valid', `Format tanggal_lahir "${row.tanggal_lahir}" tidak valid (gunakan YYYY-MM-DD).`);
+                            pushErr(rowNum, row.nis, row.kelas, '-', '-', 'Tanggal Tidak Valid', `Format tanggal_lahir "${row.tanggal_lahir}" tidak valid (gunakan YYYY-MM-DD, DD/MM/YYYY, atau misal "5 Januari 2010").`);
                             rowHasErr = true;
                         } else row.tanggal_lahir = p.ymd;
                     }
@@ -6303,7 +6342,11 @@
             const visible = schema.fields.filter(f => !(currentSheet === 'Pelanggaran' && f.name === 'kode_pelanggaran' && !showKodePelanggaranColumn));
             const out = filteredData.map((r, i) => {
                 const o = { No: i + 1 };
-                visible.forEach(f => { o[f.label] = f.name === 'password' ? '' : (r[f.name] || ''); });
+                visible.forEach(f => {
+                    if (f.name === 'password') o[f.label] = '';
+                    else if (f.name === 'tanggal_lahir' && r[f.name]) o[f.label] = formatTanggalIndo(r[f.name]);
+                    else o[f.label] = r[f.name] || '';
+                });
                 if (currentSheet === 'Pelanggaran') {
                     const tot = appData.filter(d => cleanNis(d.nis) === cleanNis(r.nis)).reduce((s, d) => s + (parseInt(d.poin, 10) || 0), 0);
                     const red = (referenceDataPrestasi || []).filter(d => cleanNis(d.nis) === cleanNis(r.nis) && d.status_acc === 'Disetujui').reduce((s, d) => s + (parseInt(d.skor, 10) || 0), 0);
@@ -6313,7 +6356,7 @@
             });
             const ws = XLSX.utils.json_to_sheet(out);
             const headers = Object.keys(out[0] || {});
-            const textLabelCols = headers.filter(h => /^(nis|nisn|nik|no\.?\s*hp|no\.?\s*kip)/i.test(h));
+            const textLabelCols = headers.filter(h => /^(nis|nisn|nik|no\.?\s*hp|no\.?\s*kip|tanggal lahir)/i.test(h));
             forceSheetTextColumns(ws, headers, textLabelCols);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, currentSheet);
@@ -6341,7 +6384,9 @@
                 html += `<tr><td style="border:1px solid #cbd5e1;padding:${cellPad};text-align:center;">${i + 1}</td>` +
                     visible.map(f => {
                         let txt = r[f.name] || '-';
-                        if (['nominal','penghasilan_ayah','penghasilan_ibu'].includes(f.name) && txt !== '-') {
+                        if (f.name === 'tanggal_lahir' && txt !== '-') {
+                            txt = formatTanggalIndo(txt);
+                        } else if (['nominal','penghasilan_ayah','penghasilan_ibu'].includes(f.name) && txt !== '-') {
                             const digits = String(txt).replace(/[^0-9]/g, '');
                             if (digits.length >= 4) txt = 'Rp ' + parseInt(digits, 10).toLocaleString('id-ID');
                         }
