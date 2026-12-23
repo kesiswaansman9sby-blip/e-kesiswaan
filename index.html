@@ -653,6 +653,70 @@
             font-size: 9.8px;
             padding: 4px 3px;
         }
+        /* TAMPIL / SEMBUNYIKAN KOLOM */
+        .col-vis-menu {
+            width: 268px;
+            max-width: min(92vw, 310px);
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: var(--shadow-pop) !important;
+        }
+        .col-vis-list {
+            max-height: 255px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            padding-right: 2px;
+        }
+        .col-vis-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 4px 6px;
+            border-radius: 7px;
+            font-size: 11.2px;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            margin: 0;
+            user-select: none;
+            transition: background 0.14s ease;
+        }
+        .col-vis-item:hover {
+            background: rgba(224, 242, 254, 0.65);
+        }
+        .col-vis-item .form-check-input {
+            width: 13px;
+            height: 13px;
+            cursor: pointer;
+        }
+        .th-hide-btn {
+            border: none;
+            background: transparent;
+            color: #94a3b8;
+            padding: 1px 3px;
+            margin-left: 4px;
+            font-size: 9.5px;
+            line-height: 1;
+            border-radius: 4px;
+            opacity: 0;
+            cursor: pointer;
+            vertical-align: middle;
+            transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .table-compact thead th:hover .th-hide-btn,
+        .th-hide-btn:focus {
+            opacity: 1;
+        }
+        .th-hide-btn:hover {
+            color: #dc2626;
+            background: rgba(239, 68, 68, 0.12);
+        }
+        @media (hover: none) {
+            .th-hide-btn { opacity: 0.55; }
+        }
         .table-compact tbody td {
             padding: 5.5px 8px;
             border-bottom: 1px solid rgba(226, 232, 240, 0.8);
@@ -1572,6 +1636,13 @@
                             <button type="button" id="btnTemplateNilaiEkskul" class="btn btn-info hide" onclick="showTemplateNilaiEkskulModal()">
                                 <i class="fas fa-file-download me-1"></i>Template Nilai
                             </button>
+                            <div class="dropdown hide" id="btnColumnVisibilityWrapper">
+                                <button type="button" class="btn btn-outline-primary bg-white dropdown-toggle" id="btnColumnVisibility" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" title="Sembunyikan / Tampilkan Kolom Tabel">
+                                    <i class="fas fa-eye-slash me-1"></i><span>Tampil Kolom</span>
+                                    <span class="badge bg-primary text-white rounded-pill ms-1 hide" id="hiddenColsBadge">0</span>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-end col-vis-menu p-2" id="colVisDropdownMenu" aria-labelledby="btnColumnVisibility"></div>
+                            </div>
                             <button type="button" id="btnKelolaKolom" class="btn btn-warning text-dark hide" onclick="showKelolaKolom()">
                                 <i class="fas fa-columns me-1"></i>Kolom
                             </button>
@@ -1659,7 +1730,7 @@
                             </table>
                         </div>
                         <div class="pagination-bar" id="paginationBar">
-                            <div class="d-flex align-items-center gap-2">
+                            <div class="d-flex flex-wrap align-items-center gap-2">
                                 <span id="paginationInfo">0 data</span>
                                 <select id="pageSizeSelect" class="form-select form-select-sm py-0 px-2" style="width:auto;font-size:10.8px;" onchange="changePageSize(this.value)">
                                     <option value="15">15 / hal</option>
@@ -1668,6 +1739,9 @@
                                     <option value="100">100 / hal</option>
                                     <option value="0">Semua</option>
                                 </select>
+                                <button type="button" id="btnResetHiddenColsInline" class="btn btn-sm btn-outline-primary bg-white py-0 px-2 fs-10 hide" onclick="resetHiddenColumns()" title="Tampilkan kembali semua kolom yang disembunyikan">
+                                    <i class="fas fa-eye me-1"></i><span>Tampilkan Semua</span>
+                                </button>
                             </div>
                             <div class="d-flex align-items-center gap-1" id="paginationControls"></div>
                         </div>
@@ -2446,6 +2520,16 @@
         let lastImportSheetName = '';
         let formSelectedRoles = [];
         let formSelectedDiampu = [];
+        let hiddenColsMap = {};
+
+        // Preset kolom ringkas agar menu dengan banyak kolom nyaman dilihat tanpa scroll panjang
+        const COMPACT_VISIBLE_COLS = {
+            'Prestasi': ['tanggal', 'kelas', 'nama', 'tingkat', 'juara', 'event', 'skor', 'link_sertifikat', 'status_acc'],
+            'Siswa': ['nis', 'nama', 'kelas', 'jk', 'agama', 'desil', 'tanggal_lahir', 'no_hp', 'status_ortu'],
+            'Ekskul': ['ekskul', 'kelas', 'nis', 'nama', 'nilai'],
+            'Pelanggaran': ['tanggal', 'kelas', 'nis', 'nama', 'pelanggaran', 'poin'],
+            'Mitra': ['kelas', 'nis', 'nama', 'desil', 'status_ortu']
+        };
 
         // Chart Instances & Statistik State
         let dashboardChartInstance = null;
@@ -3451,6 +3535,7 @@
         function handleLogout() {
             localStorage.removeItem('ekesiswaan_user_v8');
             currentUser = null;
+            hiddenColsMap = {};
             showLogin();
         }
         async function handleChangePassword(e) {
@@ -3511,6 +3596,7 @@
             document.getElementById('adminSkorPrestasiConfig').classList.toggle('hide', !roles.includes('admin'));
             document.getElementById('adminDocsConfig').classList.toggle('hide', !roles.includes('admin'));
 
+            loadHiddenColsPreference();
             applyRolePermissions();
             await loadReferences();
             switchMenu('dashboard');
@@ -3756,133 +3842,154 @@
                 appData = filterRowsForScope(rawRows, currentSheet, currentUser);
                 window.currentDynamicSchema = buildDynamicSchema(currentSheet);
                 updateCrudActionButtons();
+                renderColumnVisibilityMenu();
                 setupFilters();
                 applyFilters(false);
             } catch (err) {
-                Swal.fire('Gagal Memuat Data', err.message, 'error');
+                console.error('Gagal memuat data:', err);
+                Swal.fire('Gagal Memuat Data', err.message || 'Terjadi kesalahan saat memuat data.', 'error');
             } finally {
                 endLoading();
             }
         }
 
         function generateSemesterOptions() {
-            const yNow = new Date().getFullYear();
-            let html = '<option value="">Semua Semester</option>';
-            for (let y = yNow - 2; y <= yNow + 2; y++) {
-                html += `<option value="${y}-01-01|${y}-06-30">Genap ${y}</option>`;
-                html += `<option value="${y}-07-01|${y}-12-31">Ganjil ${y}</option>`;
+            const currentYear = new Date().getFullYear();
+            let opts = '<option value="">Semua Semester</option>';
+            for (let year = currentYear - 2; year <= currentYear + 3; year++) {
+                opts += `<option value="${year}-01-01|${year}-06-30">Genap ${year} (Jan - Jun)</option>`;
+                opts += `<option value="${year}-07-01|${year}-12-31">Ganjil ${year} (Jul - Des)</option>`;
             }
-            return html;
+            return opts;
         }
 
         function setupFilters() {
-            const schema = window.currentDynamicSchema;
+            const schema = window.currentDynamicSchema || { fields: [] };
             const roles = normalizeRoleList(currentUser?.role);
             const hasDate = schema.fields.some(f => f.name === 'tanggal' || f.name === 'tanggal_mulai');
             const hasKelas = schema.fields.some(f => f.name === 'kelas');
-            const hasNama = schema.fields.some(f => f.name === 'nama' || f.name === 'username');
+            const hasNama = schema.fields.some(f => ['nama', 'nis', 'nisn', 'username'].includes(f.name));
             const hasEkskul = EKSKUL_SCOPED_SHEETS.includes(currentSheet);
             const hasSemester = (currentSheet === 'Prestasi' || currentSheet === 'Pelanggaran') && !roles.includes('siswa');
-            const hasStatus = currentSheet === 'Prestasi';
+            const hasStatusAcc = currentSheet === 'Prestasi';
 
             const filterSection = document.getElementById('filterSection');
-            filterSection.classList.toggle('hide', !(hasDate || hasKelas || hasNama || hasEkskul || hasSemester || hasStatus));
-            document.querySelector('.filter-date-group').classList.toggle('hide', !hasDate);
-            document.querySelector('.filter-kelas-group').classList.toggle('hide', !hasKelas);
-            document.querySelector('.filter-nama-group').classList.toggle('hide', !hasNama);
-            document.querySelector('.filter-ekskul-group').classList.toggle('hide', !hasEkskul);
-            document.querySelector('.filter-semester-group').classList.toggle('hide', !hasSemester);
-            document.querySelector('.filter-status-group')?.classList.toggle('hide', !hasStatus);
-            document.getElementById('prokerLegend').classList.toggle('hide', !(currentSheet === 'Proker' || currentSheet === 'ProkerOsis'));
+            const anyVisible = hasDate || hasKelas || hasNama || hasEkskul || hasSemester || hasStatusAcc;
+            filterSection?.classList.toggle('hide', !anyVisible);
 
-            if (hasStatus) {
-                const stEl = document.getElementById('filterStatusAcc');
-                if (stEl) {
-                    stEl.value = pendingPrestasiStatusFilter || '';
-                    pendingPrestasiStatusFilter = '';
-                }
-            }
+            document.querySelector('.filter-date-group')?.classList.toggle('hide', !hasDate);
+            document.querySelector('.filter-kelas-group')?.classList.toggle('hide', !hasKelas);
+            document.querySelector('.filter-nama-group')?.classList.toggle('hide', !hasNama);
+            document.querySelector('.filter-ekskul-group')?.classList.toggle('hide', !hasEkskul);
+            document.querySelector('.filter-semester-group')?.classList.toggle('hide', !hasSemester);
+            document.querySelector('.filter-status-group')?.classList.toggle('hide', !hasStatusAcc);
+            document.getElementById('prokerLegend')?.classList.toggle('hide', !(currentSheet === 'Proker' || currentSheet === 'ProkerOsis'));
 
-            if (hasSemester) {
-                const semEl = document.getElementById('filterSemester');
-                semEl.innerHTML = generateSemesterOptions();
-                if (roles.includes('admin') || roles.includes('staff') || (hasTatibRole(roles) && currentSheet === 'Pelanggaran')) {
-                    semEl.removeAttribute('disabled');
-                    semEl.value = '';
+            const semSelect = document.getElementById('filterSemester');
+            if (hasSemester && semSelect) {
+                const prevSem = semSelect.value;
+                semSelect.innerHTML = generateSemesterOptions();
+                if (currentSheet === 'Prestasi') {
+                    // Tampilkan semua semester agar hitungan status strip & notifikasi Dashboard sinkron
+                    semSelect.value = pendingPrestasiStatusFilter ? '' : (prevSem || '');
+                    semSelect.removeAttribute('disabled');
                 } else {
                     const now = new Date();
                     const y = now.getFullYear();
-                    const m = now.getMonth() + 1;
-                    semEl.value = (m <= 6) ? `${y}-01-01|${y}-06-30` : `${y}-07-01|${y}-12-31`;
-                    semEl.setAttribute('disabled', 'true');
+                    const defaultRange = (now.getMonth() + 1 <= 6) ? `${y}-01-01|${y}-06-30` : `${y}-07-01|${y}-12-31`;
+                    semSelect.value = prevSem || defaultRange;
+                    const canChangeSem = roles.includes('admin') || roles.includes('staff') || (hasTatibRole(roles) && currentSheet === 'Pelanggaran');
+                    if (canChangeSem) semSelect.removeAttribute('disabled');
+                    else semSelect.setAttribute('disabled', 'true');
                 }
             }
-            if (hasKelas) {
-                const sel = document.getElementById('filterKelas');
-                const prev = sel.value;
-                const unik = [...new Set(appData.map(r => r.kelas).filter(Boolean))].sort();
-                sel.innerHTML = '<option value="">Semua Kelas</option>' + unik.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
-                sel.value = unik.includes(prev) ? prev : '';
+
+            const kelasSelect = document.getElementById('filterKelas');
+            if (hasKelas && kelasSelect) {
+                const prevKelas = kelasSelect.value;
+                const uniqueKelas = [...new Set((appData || []).map(item => String(item.kelas || '').trim()).filter(Boolean))].sort();
+                kelasSelect.innerHTML = '<option value="">Semua Kelas</option>' +
+                    uniqueKelas.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('');
+                kelasSelect.value = uniqueKelas.includes(prevKelas) ? prevKelas : '';
             }
+
+            const statusSelect = document.getElementById('filterStatusAcc');
+            if (hasStatusAcc && statusSelect && pendingPrestasiStatusFilter) {
+                statusSelect.value = pendingPrestasiStatusFilter;
+                pendingPrestasiStatusFilter = '';
+            }
+
+            if (currentSheet === 'Pelanggaran') syncToggleKodeButtonUI();
         }
 
         function applyFilters(resetPage = true) {
-            if (resetPage) currentPage = 1;
-            const schema = window.currentDynamicSchema;
+            const schema = window.currentDynamicSchema || { fields: [] };
             const roles = normalizeRoleList(currentUser?.role);
             const hasDate = schema.fields.some(f => f.name === 'tanggal' || f.name === 'tanggal_mulai');
             const hasKelas = schema.fields.some(f => f.name === 'kelas');
+            const hasNama = schema.fields.some(f => ['nama', 'nis', 'nisn', 'username'].includes(f.name));
             const hasEkskul = EKSKUL_SCOPED_SHEETS.includes(currentSheet);
             const hasSemester = (currentSheet === 'Prestasi' || currentSheet === 'Pelanggaran') && !roles.includes('siswa');
 
-            const fw = document.getElementById('filterWaktu').value;
-            const fk = document.getElementById('filterKelas').value;
-            const fn = document.getElementById('filterNama').value.trim().toLowerCase();
-            const fe = document.getElementById('filterEkskul').value.trim().toLowerCase();
-            const fs = document.getElementById('filterSemester').value;
-            const fst = document.getElementById('filterStatusAcc')?.value || '';
+            const filterSemester = document.getElementById('filterSemester')?.value || '';
+            const filterWaktu = document.getElementById('filterWaktu')?.value || '';
+            const filterKelas = document.getElementById('filterKelas')?.value || '';
+            const filterNama = (document.getElementById('filterNama')?.value || '').trim().toLowerCase();
+            const filterEkskul = (document.getElementById('filterEkskul')?.value || '').trim().toLowerCase();
+            const filterStatusAcc = document.getElementById('filterStatusAcc')?.value || '';
 
-            let rows = [...appData];
-            if (hasSemester && fs && fs.includes('|')) {
-                const [s, e] = fs.split('|');
+            let rows = [...(appData || [])];
+
+            if (hasSemester && filterSemester && filterSemester.includes('|')) {
+                const [startDate, endDate] = filterSemester.split('|');
                 rows = rows.filter(d => {
-                    const t = d.tanggal || d.tanggal_mulai || '';
-                    return t && t >= s && t <= e;
+                    const rawDate = d.tanggal || d.tanggal_mulai;
+                    const ymd = parseStatDate(rawDate)?.ymd || String(rawDate || '').trim();
+                    return ymd && ymd >= startDate && ymd <= endDate;
                 });
             }
-            if (hasDate && fw) {
+
+            if (hasDate && filterWaktu) {
                 const now = new Date();
-                const today = getLocalYYYYMMDD(now);
+                const todayStr = getLocalYYYYMMDD(now);
                 rows = rows.filter(d => {
-                    const t = d.tanggal || d.tanggal_mulai || '';
-                    if (!t) return false;
-                    if (fw === 'hari_ini') return t.startsWith(today);
-                    if (fw === 'bulan_ini') return t.startsWith(today.substring(0, 7));
-                    if (fw === 'minggu_ini') {
-                        const diff = now.getDay();
-                        const st = new Date(now); st.setDate(now.getDate() - diff);
-                        const en = new Date(now); en.setDate(now.getDate() + (6 - diff));
-                        return t >= getLocalYYYYMMDD(st) && t <= getLocalYYYYMMDD(en);
+                    const rawDate = d.tanggal || d.tanggal_mulai;
+                    const ymd = parseStatDate(rawDate)?.ymd || String(rawDate || '').trim();
+                    if (!ymd) return false;
+                    if (filterWaktu === 'hari_ini') return ymd.startsWith(todayStr);
+                    if (filterWaktu === 'minggu_ini') {
+                        const day = now.getDay();
+                        const startOfWeek = new Date(now); startOfWeek.setDate(now.getDate() - day);
+                        const endOfWeek = new Date(now); endOfWeek.setDate(now.getDate() + (6 - day));
+                        return ymd >= getLocalYYYYMMDD(startOfWeek) && ymd <= getLocalYYYYMMDD(endOfWeek);
                     }
+                    if (filterWaktu === 'bulan_ini') return ymd.startsWith(todayStr.substring(0, 7));
                     return true;
                 });
             }
-            if (hasKelas && fk) rows = rows.filter(d => String(d.kelas) === String(fk));
-            if (fn) rows = rows.filter(d =>
-                (d.nama && String(d.nama).toLowerCase().includes(fn)) ||
-                (d.nis && String(d.nis).toLowerCase().includes(fn)) ||
-                (d.nisn && String(d.nisn).toLowerCase().includes(fn)) ||
-                (d.nik && String(d.nik).toLowerCase().includes(fn)) ||
-                (d.username && String(d.username).toLowerCase().includes(fn))
-            );
-            if (hasEkskul && fe) rows = rows.filter(d => d.ekskul && String(d.ekskul).toLowerCase().includes(fe));
 
+            if (hasKelas && filterKelas) {
+                rows = rows.filter(d => cleanKeyStr(d.kelas) === cleanKeyStr(filterKelas));
+            }
+            if (hasNama && filterNama) {
+                rows = rows.filter(d =>
+                    String(d.nama || '').toLowerCase().includes(filterNama) ||
+                    String(d.nis || '').toLowerCase().includes(filterNama) ||
+                    String(d.nisn || '').toLowerCase().includes(filterNama) ||
+                    String(d.username || '').toLowerCase().includes(filterNama)
+                );
+            }
+            if (hasEkskul && filterEkskul) {
+                rows = rows.filter(d => String(d.ekskul || '').toLowerCase().includes(filterEkskul));
+            }
+
+            // Perbarui strip ringkasan status Prestasi sebelum filter status diterapkan
             if (currentSheet === 'Prestasi') {
-                renderPrestasiStatusStrip(rows, fst);
-                if (fst) {
+                renderPrestasiStatusStrip(rows, filterStatusAcc);
+                if (filterStatusAcc) {
                     rows = rows.filter(d => {
                         const st = String(d.status_acc || 'Menunggu').trim() || 'Menunggu';
-                        return st === fst;
+                        return st === filterStatusAcc;
                     });
                 }
             }
@@ -3896,64 +4003,310 @@
                     return 0;
                 });
             } else if (currentSheet === 'Proker' || currentSheet === 'ProkerOsis') {
-                rows.sort((a, b) => (a.tanggal_mulai || '9999') < (b.tanggal_mulai || '9999') ? -1 : 1);
+                rows.sort((a, b) => {
+                    const da = parseStatDate(a.tanggal_mulai)?.ymd || '9999-12-31';
+                    const db = parseStatDate(b.tanggal_mulai)?.ymd || '9999-12-31';
+                    return da.localeCompare(db);
+                });
             } else if (currentSheet === 'Ekskul' || currentSheet === 'SiswaEkskul') {
                 rows = groupRowsByEkskul(rows);
             }
 
             filteredData = rows;
+            if (resetPage) currentPage = 1;
             renderTable();
         }
 
         function handleSort(key) {
-            if (sortConfig.key === key) sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
-            else { sortConfig.key = key; sortConfig.direction = 'asc'; }
+            if (sortConfig.key === key) {
+                sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortConfig.key = key;
+                sortConfig.direction = 'asc';
+            }
             applyFilters(false);
         }
 
-        function changePageSize(val) {
-            pageSize = parseInt(val, 10);
-            currentPage = 1;
-            renderTable();
-        }
-
-        function goToPage(page) {
-            currentPage = page;
-            renderTable();
-        }
-
         function getPagedRows() {
-            const total = filteredData.length;
-            if (!pageSize || pageSize <= 0) return { rows: filteredData, startIdx: 0, total, totalPages: 1 };
+            const total = (filteredData || []).length;
+            if (!pageSize || pageSize <= 0) {
+                return { rows: filteredData || [], startIdx: 0, total, totalPages: 1 };
+            }
             const totalPages = Math.max(1, Math.ceil(total / pageSize));
             if (currentPage > totalPages) currentPage = totalPages;
             if (currentPage < 1) currentPage = 1;
             const startIdx = (currentPage - 1) * pageSize;
-            return { rows: filteredData.slice(startIdx, startIdx + pageSize), startIdx, total, totalPages };
+            return {
+                rows: (filteredData || []).slice(startIdx, startIdx + pageSize),
+                startIdx,
+                total,
+                totalPages
+            };
         }
 
         function renderPaginationUI(startIdx, shownCount, total, totalPages) {
-            const info = document.getElementById('paginationInfo');
-            const ctrl = document.getElementById('paginationControls');
-            info.innerText = total === 0
-                ? '0 data'
-                : `${startIdx + 1}–${startIdx + shownCount} dari ${total} data`;
-
-            if (totalPages <= 1) { ctrl.innerHTML = ''; return; }
-            let html = `<button class="page-btn" ${currentPage <= 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">&laquo;</button>`;
-            const fromP = Math.max(1, currentPage - 2);
-            const toP = Math.min(totalPages, currentPage + 2);
-            for (let p = fromP; p <= toP; p++) {
-                html += `<button class="page-btn ${p === currentPage ? 'active' : ''}" onclick="goToPage(${p})">${p}</button>`;
+            const infoEl = document.getElementById('paginationInfo');
+            const sizeEl = document.getElementById('pageSizeSelect');
+            const ctrlEl = document.getElementById('paginationControls');
+            if (sizeEl) sizeEl.value = String(pageSize);
+            if (infoEl) {
+                infoEl.innerText = total === 0
+                    ? '0 data'
+                    : `Menampilkan ${startIdx + 1}–${startIdx + shownCount} dari ${total} data`;
             }
-            html += `<button class="page-btn" ${currentPage >= totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">&raquo;</button>`;
-            ctrl.innerHTML = html;
+            if (!ctrlEl) return;
+            if (totalPages <= 1) {
+                ctrlEl.innerHTML = '';
+                return;
+            }
+
+            const btn = (label, target, disabled, active = false) =>
+                `<button type="button" class="page-btn ${active ? 'active' : ''}" ${disabled ? 'disabled' : `onclick="goToPage(${target})"`}>${label}</button>`;
+
+            let html = btn('&laquo;', 1, currentPage <= 1) + btn('&lsaquo;', currentPage - 1, currentPage <= 1);
+            const startP = Math.max(1, currentPage - 2);
+            const endP = Math.min(totalPages, currentPage + 2);
+            if (startP > 1) {
+                html += btn('1', 1, false, currentPage === 1);
+                if (startP > 2) html += '<span class="px-1 text-muted">…</span>';
+            }
+            for (let p = startP; p <= endP; p++) {
+                html += btn(String(p), p, false, p === currentPage);
+            }
+            if (endP < totalPages) {
+                if (endP < totalPages - 1) html += '<span class="px-1 text-muted">…</span>';
+                html += btn(String(totalPages), totalPages, false, currentPage === totalPages);
+            }
+            html += btn('&rsaquo;', currentPage + 1, currentPage >= totalPages) + btn('&raquo;', totalPages, currentPage >= totalPages);
+            ctrlEl.innerHTML = html;
+        }
+
+        function changePageSize(val) {
+            pageSize = parseInt(val, 10) || 0;
+            currentPage = 1;
+            renderTable();
+        }
+
+        function goToPage(p) {
+            currentPage = parseInt(p, 10) || 1;
+            renderTable();
+            document.querySelector('.table-scroll')?.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // PENGATURAN SEMBUNYIKAN / TAMPILKAN KOLOM TABEL (TERSIMPAN PER AKUN)
+        // =====================================================================
+        function getHiddenColsStorageKey() {
+            const uname = currentUser && currentUser.username
+                ? String(currentUser.username).trim().toLowerCase()
+                : 'guest';
+            return `ekesiswaan_hidden_cols_v1_${uname}`;
+        }
+
+        function loadHiddenColsPreference() {
+            try {
+                const raw = localStorage.getItem(getHiddenColsStorageKey());
+                const parsed = raw ? JSON.parse(raw) : {};
+                hiddenColsMap = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch (e) {
+                hiddenColsMap = {};
+            }
+        }
+
+        function saveHiddenColsPreference() {
+            try {
+                localStorage.setItem(getHiddenColsStorageKey(), JSON.stringify(hiddenColsMap));
+            } catch (e) {}
+        }
+
+        function isFieldVisible(sheetName, field) {
+            if (!field) return false;
+            if (sheetName === 'Pelanggaran' && field.name === 'kode_pelanggaran') {
+                return showKodePelanggaranColumn;
+            }
+            const hidden = Array.isArray(hiddenColsMap[sheetName]) ? hiddenColsMap[sheetName] : [];
+            return !hidden.includes(field.name);
+        }
+
+        function getVisibleTableFields(sheetName, schema) {
+            return (schema?.fields || []).filter(f => isFieldVisible(sheetName, f));
+        }
+
+        function syncToggleKodeButtonUI() {
+            const iconEl = document.getElementById('iconToggleKode');
+            const textEl = document.getElementById('textToggleKode');
+            if (iconEl) iconEl.className = showKodePelanggaranColumn ? 'fas fa-eye-slash me-1' : 'fas fa-eye me-1';
+            if (textEl) textEl.innerText = showKodePelanggaranColumn ? 'Sembunyi' : 'Kode';
+        }
+
+        function updateColumnVisibilityBadges() {
+            const wrapper = document.getElementById('btnColumnVisibilityWrapper');
+            const badge = document.getElementById('hiddenColsBadge');
+            const resetInline = document.getElementById('btnResetHiddenColsInline');
+            const isMatrix = (currentSheet === 'Proker' || currentSheet === 'ProkerOsis');
+
+            if (isMatrix || !window.currentDynamicSchema) {
+                wrapper?.classList.add('hide');
+                resetInline?.classList.add('hide');
+                return;
+            }
+            wrapper?.classList.remove('hide');
+
+            const fields = window.currentDynamicSchema.fields || [];
+            const storedHidden = Array.isArray(hiddenColsMap[currentSheet]) ? hiddenColsMap[currentSheet] : [];
+            const hiddenCount = storedHidden.filter(name =>
+                fields.some(f => f.name === name) &&
+                !(currentSheet === 'Pelanggaran' && name === 'kode_pelanggaran')
+            ).length;
+
+            if (badge) {
+                badge.innerText = String(hiddenCount);
+                badge.classList.toggle('hide', hiddenCount === 0);
+            }
+            if (resetInline) {
+                resetInline.classList.toggle('hide', hiddenCount === 0);
+                const span = resetInline.querySelector('span');
+                if (span) span.innerText = `${hiddenCount} kolom disembunyikan • Tampilkan`;
+            }
+        }
+
+        function renderColumnVisibilityMenu() {
+            const wrapper = document.getElementById('btnColumnVisibilityWrapper');
+            const menu = document.getElementById('colVisDropdownMenu');
+            if (!wrapper || !menu) return;
+
+            const isMatrix = (currentSheet === 'Proker' || currentSheet === 'ProkerOsis');
+            if (isMatrix || !window.currentDynamicSchema) {
+                wrapper.classList.add('hide');
+                document.getElementById('btnResetHiddenColsInline')?.classList.add('hide');
+                return;
+            }
+            wrapper.classList.remove('hide');
+
+            const fields = window.currentDynamicSchema.fields || [];
+            const hasPreset = Array.isArray(COMPACT_VISIBLE_COLS[currentSheet]);
+
+            let html = `
+                <div class="d-flex align-items-center justify-content-between gap-2 pb-2 mb-2 border-bottom">
+                    <span class="fw-bold fs-11 text-dark"><i class="fas fa-sliders-h text-primary me-1"></i>Tampil / Sembunyikan Kolom</span>
+                </div>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    ${hasPreset ? `<button type="button" class="btn btn-sm btn-primary py-0 px-2 fs-10 flex-grow-1" onclick="applyCompactColumnPreset()"><i class="fas fa-compress-alt me-1"></i>Mode Ringkas</button>` : ''}
+                    <button type="button" class="btn btn-sm btn-outline-secondary bg-white py-0 px-2 fs-10 flex-grow-1" onclick="resetHiddenColumns()"><i class="fas fa-eye me-1"></i>Tampilkan Semua</button>
+                </div>
+                ${fields.length > 10 ? `<div class="mb-2"><input type="text" class="form-control form-control-sm fs-11" placeholder="Cari nama kolom..." oninput="filterColVisList(this.value)"></div>` : ''}
+                <div class="col-vis-list" id="colVisList">
+            `;
+
+            fields.forEach(f => {
+                const visible = isFieldVisible(currentSheet, f);
+                html += `
+                    <label class="col-vis-item" data-label="${escapeHtml(String(f.label || f.name).toLowerCase())}">
+                        <input type="checkbox" class="form-check-input m-0 flex-shrink-0" data-col="${escapeHtml(f.name)}" ${visible ? 'checked' : ''} onchange="toggleColumnVisibility(this.dataset.col, this.checked)">
+                        <span class="text-truncate">${escapeHtml(f.label)}${f.isDynamic ? ' <span class="badge bg-secondary ms-1" style="font-size:9px;">Kustom</span>' : ''}</span>
+                    </label>
+                `;
+            });
+
+            html += `
+                </div>
+                <div class="pt-2 mt-2 border-top fs-10 text-muted">
+                    <i class="fas fa-info-circle me-1"></i>Tersimpan otomatis per akun. Export Excel / PDF tetap lengkap.
+                </div>
+            `;
+            menu.innerHTML = html;
+            updateColumnVisibilityBadges();
+        }
+
+        function filterColVisList(keyword) {
+            const q = String(keyword || '').trim().toLowerCase();
+            document.querySelectorAll('#colVisList .col-vis-item').forEach(item => {
+                const lbl = item.dataset.label || '';
+                item.classList.toggle('d-none', Boolean(q && !lbl.includes(q)));
+            });
+        }
+
+        function toggleColumnVisibility(colName, shouldShow) {
+            const schema = window.currentDynamicSchema;
+            if (!schema || !colName) return false;
+
+            if (currentSheet === 'Pelanggaran' && colName === 'kode_pelanggaran') {
+                showKodePelanggaranColumn = Boolean(shouldShow);
+                syncToggleKodeButtonUI();
+                renderColumnVisibilityMenu();
+                renderTable();
+                return true;
+            }
+
+            const currentHidden = Array.isArray(hiddenColsMap[currentSheet]) ? [...hiddenColsMap[currentSheet]] : [];
+            if (!shouldShow) {
+                const visibleNow = getVisibleTableFields(currentSheet, schema);
+                if (visibleNow.length <= 1 && visibleNow.some(f => f.name === colName)) {
+                    showToast('warning', 'Minimal 1 kolom harus tetap ditampilkan.');
+                    renderColumnVisibilityMenu();
+                    return false;
+                }
+                if (!currentHidden.includes(colName)) currentHidden.push(colName);
+            } else {
+                const idx = currentHidden.indexOf(colName);
+                if (idx > -1) currentHidden.splice(idx, 1);
+            }
+
+            hiddenColsMap[currentSheet] = currentHidden;
+            saveHiddenColsPreference();
+            renderColumnVisibilityMenu();
+            renderTable();
+            return true;
+        }
+
+        function hideSingleColumn(colName) {
+            const field = (window.currentDynamicSchema?.fields || []).find(f => f.name === colName);
+            const ok = toggleColumnVisibility(colName, false);
+            if (ok && field) {
+                showToast('info', `Kolom "${field.label}" disembunyikan. Aktifkan lagi lewat "Tampil Kolom".`);
+            }
+        }
+
+        function resetHiddenColumns() {
+            hiddenColsMap[currentSheet] = [];
+            if (currentSheet === 'Pelanggaran') {
+                showKodePelanggaranColumn = true;
+                syncToggleKodeButtonUI();
+            }
+            saveHiddenColsPreference();
+            renderColumnVisibilityMenu();
+            renderTable();
+            showToast('success', 'Semua kolom ditampilkan kembali.');
+        }
+
+        function applyCompactColumnPreset() {
+            const preset = COMPACT_VISIBLE_COLS[currentSheet];
+            const schema = window.currentDynamicSchema;
+            if (!Array.isArray(preset) || !schema) return;
+
+            const keepSet = new Set(preset);
+            const toHide = (schema.fields || [])
+                .map(f => f.name)
+                .filter(name => !keepSet.has(name) && !(currentSheet === 'Pelanggaran' && name === 'kode_pelanggaran'));
+
+            const remainingVisible = (schema.fields || []).filter(f => keepSet.has(f.name));
+            if (remainingVisible.length === 0) return;
+
+            if (currentSheet === 'Pelanggaran') {
+                showKodePelanggaranColumn = keepSet.has('kode_pelanggaran');
+                syncToggleKodeButtonUI();
+            }
+            hiddenColsMap[currentSheet] = toHide;
+            saveHiddenColsPreference();
+            renderColumnVisibilityMenu();
+            renderTable();
+            showToast('success', `Mode Ringkas aktif (${toHide.length} kolom disembunyikan).`);
         }
 
         function toggleKodePelanggaran() {
             showKodePelanggaranColumn = !showKodePelanggaranColumn;
-            document.getElementById('iconToggleKode').className = showKodePelanggaranColumn ? 'fas fa-eye-slash me-1' : 'fas fa-eye me-1';
-            document.getElementById('textToggleKode').innerText = showKodePelanggaranColumn ? 'Sembunyi' : 'Kode';
+            syncToggleKodeButtonUI();
+            renderColumnVisibilityMenu();
             renderTable();
         }
 
@@ -3967,7 +4320,13 @@
             const tbody = document.getElementById('tableBody');
             const scope = getAccessScope(currentSheet, currentUser);
             const canEditColumn = scope.edit;
-            const visibleFields = schema.fields.filter(f => !(currentSheet === 'Pelanggaran' && f.name === 'kode_pelanggaran' && !showKodePelanggaranColumn));
+            let visibleFields = getVisibleTableFields(currentSheet, schema);
+            if (visibleFields.length === 0 && (schema.fields || []).length > 0) {
+                hiddenColsMap[currentSheet] = [];
+                saveHiddenColsPreference();
+                visibleFields = getVisibleTableFields(currentSheet, schema);
+            }
+            updateColumnVisibilityBadges();
 
             let headHtml = '<tr><th class="text-center" style="width:38px;">No</th>';
             visibleFields.forEach(f => {
@@ -3978,7 +4337,8 @@
                         ? (sortConfig.direction === 'asc' ? ' <i class="fas fa-sort-up text-primary"></i>' : ' <i class="fas fa-sort-down text-primary"></i>')
                         : ' <i class="fas fa-sort text-muted opacity-50"></i>';
                 }
-                headHtml += `<th ${sortable ? `style="cursor:pointer;" onclick="handleSort('${f.name}')"` : ''}>${escapeHtml(f.label)}${sortIco}</th>`;
+                const hideBtnHtml = `<button type="button" class="th-hide-btn" data-col="${escapeHtml(f.name)}" onclick="event.stopPropagation(); hideSingleColumn(this.dataset.col)" title="Sembunyikan kolom ${escapeHtml(f.label)}"><i class="fas fa-eye-slash"></i></button>`;
+                headHtml += `<th ${sortable ? `style="cursor:pointer;" onclick="handleSort('${f.name}')"` : ''}>${escapeHtml(f.label)}${sortIco}${hideBtnHtml}</th>`;
             });
             if (currentSheet === 'Pelanggaran') headHtml += '<th class="text-center">Sisa Poin</th>';
             const showReviewBtn = currentSheet === 'Prestasi' && canReviewPrestasi(currentUser);
@@ -4129,6 +4489,7 @@
         }
 
         function renderProkerMatrix() {
+            updateColumnVisibilityBadges();
             const thead = document.getElementById('tableHead');
             const tbody = document.getElementById('tableBody');
             const canEdit = getAccessScope(currentSheet, currentUser).edit;
